@@ -1,1 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA ONE | One Platform. Endless Possibilities.</title>
 
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #050914;
+    color: white;
+    line-height: 1.6;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 7%;
+    border-bottom: 1px solid #172746;
+    background: #080f20;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    color: #168cff;
+    letter-spacing: 2px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #168cff;
+}
+
+.hero {
+    min-height: 570px;
+    padding: 110px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #102b55, #050914 65%);
+}
+
+.hero h1 {
+    font-size: clamp(42px, 8vw, 75px);
+    margin-bottom: 15px;
+    letter-spacing: 3px;
+}
+
+.hero h1 span {
+    color: #168cff;
+}
+
+.hero p {
+    max-width: 650px;
+    color: #b8c6dc;
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+.button {
+    display: inline-block;
+    background: #087cf0;
+    color: white;
+    padding: 13px 28px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.button:hover {
+    background: #0053b5;
+    transform: translateY(-3px);
+}
+
+section {
+    padding: 75px 7%;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.section-title h2 {
+    font-size: 32px;
+    color: #168cff;
+}
+
+.section-title p {
+    color: #9eafc8;
+    margin-top: 8px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: #0b162b;
+    border: 1px solid #17345c;
+    border-radius: 12px;
+    padding: 30px 22px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    border-color: #168cff;
+    transform: translateY(-6px);
+    box-shadow: 0 8px 30px #087cf033;
+}
+
+.icon {
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+.card h3 {
+    color: #168cff;
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.card p {
+    color: #b3c1d6;
+    margin-bottom: 20px;
+}
+
+.card a {
+    color: #168cff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.details {
+    background: #080f20;
+    border-top: 1px solid #172746;
+}
+
+.detail-box {
+    max-width: 850px;
+    margin: 0 auto 35px;
+    padding: 30px;
+    background: #0b162b;
+    border: 1px solid #17345c;
+    border-radius: 12px;
+}
+
+.detail-box h3 {
+    color: #168cff;
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.detail-box p {
+    color: #b3c1d6;
+    margin-bottom: 15px;
+}
+
+.about {
+    text-align: center;
+    max-width: 850px;
+    margin: auto;
+}
+
+.about p {
+    color: #b3c1d6;
+    font-size: 17px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px 15px;
+    background: #030711;
+    border-top: 1px solid #172746;
+    color: #8797ae;
+}
+
+footer span {
+    color: #168cff;
+}
+
+@media (max-width: 650px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        margin: 0;
+        font-size: 12px;
+    }
+
+    .hero {
+        min-height: 480px;
+    }
+
+    section {
+        padding: 55px 6%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">NOVA ONE</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#universe">Explore</a>
+        <a href="#about">About</a>
+    </nav>
+</header>
+
+<main>
+
+<div class="hero" id="home">
+    <h1>WELCOME TO <span>NOVA ONE</span></h1>
+
+    <p>
+        One Platform. Endless Possibilities.
+        Discover a new world of technology,
+        intelligence and opportunities.
+    </p>
+
+    <a href="#universe" class="button">EXPLORE NOVA</a>
+</div>
+
+<section id="universe">
+
+    <div class="section-title">
+        <h2>Explore Our Universe</h2>
+        <p>Everything you need, connected in one place.</p>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="icon">🤖</div>
+            <h3>NOVA AI</h3>
+            <p>Intelligence for everyone. Discover the power of artificial intelligence.</p>
+            <a href="#ai">Explore AI →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon">💼</div>
+            <h3>BUSINESS</h3>
+            <p>Build your future. Discover ideas and opportunities for growth.</p>
+            <a href="#business">Explore Business →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon">🛒</div>
+            <h3>MARKET</h3>
+            <p>Discover opportunities and explore a world of products and services.</p>
+            <a href="#market">Explore Market →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon">📚</div>
+            <h3>LEARN</h3>
+            <p>Knowledge without limits. Learn new skills and expand your mind.</p>
+            <a href="#learn">Explore Learning →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon">🌍</div>
+            <h3>JOBS</h3>
+            <p>Discover new opportunities and explore career possibilities.</p>
+            <a href="#jobs">Explore Jobs →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon">🤝</div>
+            <h3>CONNECT</h3>
+            <p>Connect with people, ideas and opportunities around the world.</p>
+            <a href="#connect">Explore Connect →</a>
+        </div>
+
+    </div>
+</section>
+
+<section class="details">
+
+    <div class="section-title">
+        <h2>Discover What Is Possible</h2>
+        <p>Six possibilities. One powerful platform.</p>
+    </div>
+
+    <div class="detail-box" id="ai">
+        <h3>🤖 NOVA AI</h3>
+        <p>Explore intelligent tools designed to support creativity, productivity and learning.</p>
+    </div>
+
+    <div class="detail-box" id="business">
+        <h3>💼 BUSINESS</h3>
+        <p>Discover business ideas, resources and opportunities to build your future.</p>
+    </div>
+
+    <div class="detail-box" id="market">
+        <h3>🛒 MARKET</h3>
+        <p>A place to discover products, services and new market opportunities.</p>
+    </div>
+
+    <div class="detail-box" id="learn">
+        <h3>📚 LEARN</h3>
+        <p>Develop your knowledge, discover useful resources and learn new skills.</p>
+    </div>
+
+    <div class="detail-box" id="jobs">
+        <h3>🌍 JOBS</h3>
+        <p>Explore career opportunities and discover new professional possibilities.</p>
+    </div>
+
+    <div class="detail-box" id="connect">
+        <h3>🤝 CONNECT</h3>
+        <p>Build connections and discover a world of people, ideas and opportunities.</p>
+    </div>
+
+</section>
+
+<section id="about">
+    <div class="about">
+        <div class="section-title">
+            <h2>ABOUT NOVA ONE</h2>
+        </div>
+
+        <p>
+            NOVA ONE is a vision for a connected digital world.
+            Our mission is to bring artificial intelligence,
+            business, education, markets, careers and
+            connections together in one platform.
+        </p>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <p>© <span id="year"></span> NOVA ONE. All Rights Reserved.</p>
+    <p>One Platform. Endless Possibilities.</p>
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+</script>
+
+</body>
+  </html>
