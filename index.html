@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOVA ONE | One Platform. Endless Possibilities.</title>
+
+<title>NEXURA | One Platform. Endless Possibilities.</title>
 
 <style>
 * {
@@ -25,25 +26,30 @@ header {
     justify-content: space-between;
     align-items: center;
     padding: 20px 7%;
-    border-bottom: 1px solid #172746;
     background: #080f20;
+    border-bottom: 1px solid #17345c;
     position: sticky;
     top: 0;
     z-index: 100;
 }
 
 .logo {
-    font-size: 26px;
+    font-size: 27px;
     font-weight: bold;
     color: #168cff;
-    letter-spacing: 2px;
+    letter-spacing: 3px;
+}
+
+nav {
+    display: flex;
+    gap: 22px;
 }
 
 nav a {
     color: white;
     text-decoration: none;
-    margin-left: 20px;
     font-size: 14px;
+    transition: 0.3s;
 }
 
 nav a:hover {
@@ -52,19 +58,19 @@ nav a:hover {
 
 .hero {
     min-height: 570px;
-    padding: 110px 20px;
+    padding: 100px 20px;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at center, #102b55, #050914 65%);
+    background: radial-gradient(circle, #12366a, #050914 70%);
 }
 
 .hero h1 {
-    font-size: clamp(42px, 8vw, 75px);
-    margin-bottom: 15px;
+    font-size: clamp(38px, 8vw, 75px);
     letter-spacing: 3px;
+    margin-bottom: 20px;
 }
 
 .hero h1 span {
@@ -82,7 +88,7 @@ nav a:hover {
     display: inline-block;
     background: #087cf0;
     color: white;
-    padding: 13px 28px;
+    padding: 14px 30px;
     border-radius: 7px;
     text-decoration: none;
     font-weight: bold;
@@ -91,7 +97,7 @@ nav a:hover {
 
 .button:hover {
     background: #0053b5;
-    transform: translateY(-3px);
+    transform: translateY(-4px);
 }
 
 section {
@@ -129,7 +135,7 @@ section {
 
 .card:hover {
     border-color: #168cff;
-    transform: translateY(-6px);
+    transform: translateY(-7px);
     box-shadow: 0 8px 30px #087cf033;
 }
 
@@ -162,11 +168,16 @@ section {
 
 .detail-box {
     max-width: 850px;
-    margin: 0 auto 35px;
+    margin: 0 auto 25px;
     padding: 30px;
     background: #0b162b;
     border: 1px solid #17345c;
     border-radius: 12px;
+    transition: 0.3s;
+}
+
+.detail-box:hover {
+    border-color: #168cff;
 }
 
 .detail-box h3 {
@@ -177,7 +188,6 @@ section {
 
 .detail-box p {
     color: #b3c1d6;
-    margin-bottom: 15px;
 }
 
 .about {
@@ -210,15 +220,9 @@ footer span {
     }
 
     nav {
-        display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: 12px;
-    }
-
-    nav a {
-        margin: 0;
-        font-size: 12px;
+        gap: 15px;
     }
 
     .hero {
@@ -235,7 +239,7 @@ footer span {
 <body>
 
 <header>
-    <div class="logo">NOVA ONE</div>
+    <div class="logo">NEXURA</div>
 
     <nav>
         <a href="#home">Home</a>
@@ -247,7 +251,7 @@ footer span {
 <main>
 
 <div class="hero" id="home">
-    <h1>WELCOME TO <span>NOVA ONE</span></h1>
+    <h1>WELCOME TO <span>NEXURA</span></h1>
 
     <p>
         One Platform. Endless Possibilities.
@@ -255,7 +259,7 @@ footer span {
         intelligence and opportunities.
     </p>
 
-    <a href="#universe" class="button">EXPLORE NOVA</a>
+    <a href="#universe" class="button">EXPLORE NEXURA</a>
 </div>
 
 <section id="universe">
@@ -269,43 +273,43 @@ footer span {
 
         <div class="card">
             <div class="icon">🤖</div>
-            <h3>NOVA AI</h3>
-            <p>Intelligence for everyone. Discover the power of artificial intelligence.</p>
+            <h3>NEXURA AI</h3>
+            <p>Discover the power of artificial intelligence.</p>
             <a href="#ai">Explore AI →</a>
         </div>
 
         <div class="card">
             <div class="icon">💼</div>
             <h3>BUSINESS</h3>
-            <p>Build your future. Discover ideas and opportunities for growth.</p>
+            <p>Discover ideas and opportunities for growth.</p>
             <a href="#business">Explore Business →</a>
         </div>
 
         <div class="card">
             <div class="icon">🛒</div>
             <h3>MARKET</h3>
-            <p>Discover opportunities and explore a world of products and services.</p>
+            <p>Explore products, services and opportunities.</p>
             <a href="#market">Explore Market →</a>
         </div>
 
         <div class="card">
             <div class="icon">📚</div>
             <h3>LEARN</h3>
-            <p>Knowledge without limits. Learn new skills and expand your mind.</p>
+            <p>Learn new skills and expand your knowledge.</p>
             <a href="#learn">Explore Learning →</a>
         </div>
 
         <div class="card">
             <div class="icon">🌍</div>
             <h3>JOBS</h3>
-            <p>Discover new opportunities and explore career possibilities.</p>
+            <p>Discover new career opportunities.</p>
             <a href="#jobs">Explore Jobs →</a>
         </div>
 
         <div class="card">
             <div class="icon">🤝</div>
             <h3>CONNECT</h3>
-            <p>Connect with people, ideas and opportunities around the world.</p>
+            <p>Connect with people and ideas around the world.</p>
             <a href="#connect">Explore Connect →</a>
         </div>
 
@@ -320,7 +324,7 @@ footer span {
     </div>
 
     <div class="detail-box" id="ai">
-        <h3>🤖 NOVA AI</h3>
+        <h3>🤖 NEXURA AI</h3>
         <p>Explore intelligent tools designed to support creativity, productivity and learning.</p>
     </div>
 
@@ -331,7 +335,7 @@ footer span {
 
     <div class="detail-box" id="market">
         <h3>🛒 MARKET</h3>
-        <p>A place to discover products, services and new market opportunities.</p>
+        <p>Discover products, services and new market opportunities.</p>
     </div>
 
     <div class="detail-box" id="learn">
@@ -341,35 +345,37 @@ footer span {
 
     <div class="detail-box" id="jobs">
         <h3>🌍 JOBS</h3>
-        <p>Explore career opportunities and discover new professional possibilities.</p>
+        <p>Explore career opportunities and professional possibilities.</p>
     </div>
 
     <div class="detail-box" id="connect">
         <h3>🤝 CONNECT</h3>
-        <p>Build connections and discover a world of people, ideas and opportunities.</p>
+        <p>Build connections and discover people, ideas and opportunities.</p>
     </div>
 
 </section>
 
 <section id="about">
     <div class="about">
+
         <div class="section-title">
-            <h2>ABOUT NOVA ONE</h2>
+            <h2>ABOUT NEXURA</h2>
         </div>
 
         <p>
-            NOVA ONE is a vision for a connected digital world.
+            NEXURA is a vision for a connected digital world.
             Our mission is to bring artificial intelligence,
             business, education, markets, careers and
             connections together in one platform.
         </p>
+
     </div>
 </section>
 
 </main>
 
 <footer>
-    <p>© <span id="year"></span> NOVA ONE. All Rights Reserved.</p>
+    <p>© <span id="year"></span> NEXURA. All Rights Reserved.</p>
     <p>One Platform. Endless Possibilities.</p>
 </footer>
 
@@ -379,4 +385,4 @@ document.getElementById("year").textContent =
 </script>
 
 </body>
-  </html>
+    </html>
