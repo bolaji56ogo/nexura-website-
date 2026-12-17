@@ -291,10 +291,8 @@ footer {
 <footer>
     © 2026 NEXURA AI. Building Tomorrow, Today.
 </footer>
-
 <script>
-
-function sendMessage() {
+async function sendMessage() {
 
     const input = document.getElementById("prompt");
     const chat = document.getElementById("chat");
@@ -303,10 +301,7 @@ function sendMessage() {
 
     const message = input.value.trim();
 
-    if (!message) {
-        alert("Please enter a message.");
-        return;
-    }
+    if (!message) return;
 
     const userMessage = document.createElement("div");
     userMessage.className = "message user";
@@ -317,24 +312,42 @@ function sendMessage() {
 
     const loading = document.createElement("div");
     loading.className = "message ai";
-    loading.textContent = "NEXURA AI is preparing...";
+    loading.textContent = "NEXURA AI is thinking...";
     chat.appendChild(loading);
 
     send.disabled = true;
-    status.textContent = "Preparing...";
+    status.textContent = "Connecting...";
 
-    setTimeout(function() {
+    try {
+
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        });
+
+        const data = await response.json();
 
         loading.textContent =
-        "Your message has been received!\n\nNEXURA AI is currently in demo mode. We're preparing its real AI connection.";
+            data.reply || data.error || "Something went wrong.";
 
-        send.disabled = false;
-        status.textContent = "Demo mode";
+        status.textContent = "Connected";
 
-        window.scrollTo(0, document.body.scrollHeight);
+    } catch (error) {
 
-    }, 1000);
+        loading.textContent =
+            "Unable to connect. Please try again.";
 
+        status.textContent = "Connection error";
+
+    }
+
+    send.disabled = false;
+    window.scrollTo(0, document.body.scrollHeight);
 }
 
 function clearChat() {
@@ -344,10 +357,9 @@ function clearChat() {
     const welcome = document.createElement("div");
     welcome.className = "message ai";
     welcome.textContent =
-    "Welcome back! What would you like to explore?";
+        "Welcome back! What would you like to explore?";
 
     document.getElementById("chat").appendChild(welcome);
-
 }
 
 document.getElementById("prompt").addEventListener("keydown", function(event) {
@@ -356,7 +368,6 @@ document.getElementById("prompt").addEventListener("keydown", function(event) {
         sendMessage();
     }
 });
-
 </script>
 
 </body>
