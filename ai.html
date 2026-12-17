@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXURA AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #070b16;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 20px;
+    border-bottom: 1px solid #243653;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    color: #168cff;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.badge {
+    color: #00d9ff;
+    font-size: 11px;
+}
+
+main {
+    max-width: 950px;
+    margin: auto;
+    padding: 30px 18px;
+}
+
+.welcome {
+    text-align: center;
+    padding: 30px 0;
+}
+
+h1 {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+h1 span {
+    color: #168cff;
+}
+
+.subtitle {
+    color: #9ba9c0;
+    line-height: 1.6;
+}
+
+h2 {
+    font-size: 20px;
+    margin: 25px 0 15px;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.card {
+    background: #101a2d;
+    border: 1px solid #243653;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.card .icon {
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.card h3 {
+    margin-bottom: 8px;
+}
+
+.card p {
+    color: #9ba9c0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.chat-heading {
+    margin-top: 35px;
+}
+
+.chat-area {
+    min-height: 220px;
+    padding: 15px 0;
+}
+
+.message {
+    padding: 14px;
+    margin: 12px 0;
+    border-radius: 14px;
+    max-width: 90%;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.user {
+    background: #087fff;
+    margin-left: auto;
+}
+
+.ai {
+    background: #101a2d;
+    border: 1px solid #243653;
+}
+
+.label {
+    color: #00d9ff;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.chat-box {
+    background: #101a2d;
+    border: 1px solid #243653;
+    border-radius: 18px;
+    padding: 12px;
+}
+
+textarea {
+    width: 100%;
+    background: transparent;
+    color: white;
+    border: none;
+    outline: none;
+    resize: vertical;
+    padding: 12px;
+    font-size: 16px;
+    min-height: 65px;
+}
+
+textarea::placeholder {
+    color: #687891;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+button {
+    background: #087fff;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.clear {
+    background: #17243a;
+    color: #9ba9c0;
+    font-size: 12px;
+}
+
+#status {
+    color: #9ba9c0;
+    font-size: 12px;
+}
+
+footer {
+    text-align: center;
+    color: #687891;
+    padding: 30px;
+    font-size: 12px;
+}
+
+@media(max-width:500px) {
+    h1 { font-size: 28px; }
+    .features { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">NEXURA</div>
+    <div class="badge">✦ AI INTELLIGENCE</div>
+</header>
+
+<main>
+
+<section class="welcome">
+    <h1>Meet <span>NEXURA AI</span></h1>
+    <p class="subtitle">
+        Your intelligent assistant for learning,
+        creativity, ideas and technology.
+    </p>
+</section>
+
+<h2>Explore NEXURA AI</h2>
+
+<div class="features">
+
+    <div class="card">
+        <div class="icon">💬</div>
+        <h3>AI Chat</h3>
+        <p>Ask questions and explore ideas.</p>
+    </div>
+
+    <div class="card">
+        <div class="icon">🎨</div>
+        <h3>AI Image Studio</h3>
+        <p>Turn your imagination into images.</p>
+    </div>
+
+    <div class="card">
+        <div class="icon">✍️</div>
+        <h3>Writing Assistant</h3>
+        <p>Create stories, letters and content.</p>
+    </div>
+
+    <div class="card">
+        <div class="icon">📚</div>
+        <h3>Learning Assistant</h3>
+        <p>Understand difficult subjects.</p>
+    </div>
+
+    <div class="card">
+        <div class="icon">💻</div>
+        <h3>Coding Assistant</h3>
+        <p>Build and understand technology.</p>
+    </div>
+
+    <div class="card">
+        <div class="icon">🌍</div>
+        <h3>Research Assistant</h3>
+        <p>Explore knowledge and discover ideas.</p>
+    </div>
+
+</div>
+
+<h2 class="chat-heading">💬 Chat with NEXURA AI</h2>
+
+<div class="actions">
+    <span style="color:#9ba9c0;font-size:13px;">
+        Your conversation
+    </span>
+    <button class="clear" onclick="clearChat()">
+        Clear Chat
+    </button>
+</div>
+
+<div class="chat-area" id="chat">
+
+    <div class="message ai">
+        <div class="label">NEXURA AI</div>
+        Welcome! I'm NEXURA AI. What would you like to explore today?
+    </div>
+
+</div>
+
+<div class="chat-box">
+
+    <textarea id="prompt"
+    placeholder="Ask NEXURA AI anything..."></textarea>
+
+    <div class="actions">
+        <span id="status">Demo mode</span>
+        <button onclick="sendMessage()" id="send">
+            Send ➤
+        </button>
+    </div>
+
+</div>
+
+</main>
+
+<footer>
+    © 2026 NEXURA AI. Building Tomorrow, Today.
+</footer>
+
+<script>
+
+function sendMessage() {
+
+    const input = document.getElementById("prompt");
+    const chat = document.getElementById("chat");
+    const status = document.getElementById("status");
+    const send = document.getElementById("send");
+
+    const message = input.value.trim();
+
+    if (!message) {
+        alert("Please enter a message.");
+        return;
+    }
+
+    const userMessage = document.createElement("div");
+    userMessage.className = "message user";
+    userMessage.textContent = message;
+    chat.appendChild(userMessage);
+
+    input.value = "";
+
+    const loading = document.createElement("div");
+    loading.className = "message ai";
+    loading.textContent = "NEXURA AI is preparing...";
+    chat.appendChild(loading);
+
+    send.disabled = true;
+    status.textContent = "Preparing...";
+
+    setTimeout(function() {
+
+        loading.textContent =
+        "Your message has been received!\n\nNEXURA AI is currently in demo mode. We're preparing its real AI connection.";
+
+        send.disabled = false;
+        status.textContent = "Demo mode";
+
+        window.scrollTo(0, document.body.scrollHeight);
+
+    }, 1000);
+
+}
+
+function clearChat() {
+
+    document.getElementById("chat").innerHTML = "";
+
+    const welcome = document.createElement("div");
+    welcome.className = "message ai";
+    welcome.textContent =
+    "Welcome back! What would you like to explore?";
+
+    document.getElementById("chat").appendChild(welcome);
+
+}
+
+document.getElementById("prompt").addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
+
+</script>
+
+</body>
+</html>
