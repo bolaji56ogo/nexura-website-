@@ -340,7 +340,7 @@ localStorage.setItem(
 
 function clearChat() {
     conversationHistory = [];
-
+localStorage.removeItem("nexura_memory");
     document.getElementById("chat").innerHTML = "";
 
     const welcome = document.createElement("div");
