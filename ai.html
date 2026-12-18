@@ -454,42 +454,73 @@ async function sendMessage() {
     const status = document.getElementById("status");
     const send = document.getElementById("send");
 
+    const imageInput = document.getElementById("imageInput");
+    const cameraInput = document.getElementById("cameraInput");
+
+    const selectedFile =
+        cameraInput.files[0] || imageInput.files[0];
+
     const message = input.value.trim();
 
-    if (!message || send.disabled) return;
+    if ((!message && !selectedFile) || send.disabled) return;
 
-    addMessage("user", message);
+    const promptText = message ||
+        "Please analyse this picture and describe what you see.";
+
+    if (selectedFile) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(selectedFile.type)) {
+            alert("Please select a JPG, PNG or WebP picture.");
+            return;
+        }
+
+        if (selectedFile.size > 3 * 1024 * 1024) {
+            alert("Please choose a picture smaller than 3MB.");
+            return;
+        }
+    }
+
+    addMessage(
+        "user",
+        promptText + (selectedFile ? "\n📷 Image attached: " + selectedFile.name : "")
+    );
 
     input.value = "";
 
     const loading = document.createElement("div");
-
     loading.className = "message ai";
-
     loading.textContent = "NEXURA AI is thinking...";
-
     chat.appendChild(loading);
 
     send.disabled = true;
-
     status.textContent = "Thinking...";
 
     const updatedHistory = [
         ...conversationHistory,
-        { role: "user", content: message }
+        { role: "user", content: promptText }
     ].slice(-20);
 
-    // SAVE APPROPRIATE PERSONAL INFORMATION
-
-    autoSaveMemory(message);
-
-    // PREPARE SAVED MEMORIES
+    autoSaveMemory(promptText);
 
     const memories = memoryEnabled
         ? getPersonalMemories().join("\n")
         : "";
 
     try {
+
+        let imageData = null;
+
+        if (selectedFile) {
+            imageData = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(
+                    new Error("Could not read the picture.")
+                );
+
+                reader.readAsDataURL(selectedFile);
+            });
+        }
 
         const response = await fetch(
             "/.netlify/functions/chat",
@@ -502,7 +533,8 @@ async function sendMessage() {
 
                 body: JSON.stringify({
                     messages: updatedHistory,
-                    memory: memories
+                    memory: memories,
+                    image: imageData
                 })
             }
         );
@@ -530,6 +562,15 @@ async function sendMessage() {
             JSON.stringify(conversationHistory)
         );
 
+        if (selectedFile) {
+            imageInput.value = "";
+            cameraInput.value = "";
+
+            document.getElementById("imagePreview").style.display = "none";
+            document.getElementById("fileName").textContent =
+                "No picture selected";
+        }
+
         status.textContent = "Connected";
 
     } catch (error) {
@@ -545,6 +586,7 @@ async function sendMessage() {
 
         window.scrollTo(0, document.body.scrollHeight);
 
+    }
     }
 }
 
