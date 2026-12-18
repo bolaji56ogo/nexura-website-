@@ -229,7 +229,21 @@ footer {
 </div>
 
 <div class="chat-area" id="chat">
+<div class="memory-panel">
+    <h3>🧠 NEXURA Memory</h3>
+    <p>Manage what NEXURA remembers about you.</p>
 
+    <input type="text" id="memoryInput"
+           placeholder="Add something to remember...">
+
+    <button onclick="saveMemory()">Save Memory</button>
+
+    <div id="memoryList"></div>
+
+    <button onclick="clearMemory()">Delete All Memories</button>
+</div>
+
+<div class="chat-area" id="chat">
     <div class="message ai">
         <div class="label">NEXURA AI</div>
         Welcome! I'm NEXURA AI. What would you like to explore today?
