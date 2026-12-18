@@ -227,7 +227,31 @@ footer {
 </div>
 
 <div class="chat-box">
+<div class="upload-area">
 
+    <label for="imageInput">🖼️ Upload Picture</label>
+    <input
+        type="file"
+        id="imageInput"
+        accept="image/png,image/jpeg,image/webp"
+    >
+
+    <label for="cameraInput">📸 Take Photo</label>
+    <input
+        type="file"
+        id="cameraInput"
+        accept="image/*"
+        capture="environment"
+    >
+
+    <p id="fileName">No picture selected</p>
+
+    <img
+        id="imagePreview"
+        style="display:none; max-width:200px; border-radius:12px;"
+    >
+
+        </div>
     <textarea
         id="prompt"
         placeholder="Ask NEXURA AI anything..."
