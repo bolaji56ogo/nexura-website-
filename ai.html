@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>NEXURA AI</title>
 
 <style>
@@ -40,12 +41,12 @@ header {
 main {
     max-width: 950px;
     margin: auto;
-    padding: 30px 18px;
+    padding: 25px 18px;
 }
 
 .welcome {
     text-align: center;
-    padding: 30px 0;
+    padding: 25px 0;
 }
 
 h1 {
@@ -62,41 +63,17 @@ h1 span {
     line-height: 1.6;
 }
 
-h2 {
-    font-size: 20px;
-    margin: 25px 0 15px;
-}
-
-.features {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-}
-
-.card {
-    background: #101a2d;
-    border: 1px solid #243653;
-    padding: 20px;
-    border-radius: 15px;
-}
-
-.card .icon {
-    font-size: 27px;
-    margin-bottom: 12px;
-}
-
-.card h3 {
-    margin-bottom: 8px;
-}
-
-.card p {
-    color: #9ba9c0;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
 .chat-heading {
-    margin-top: 35px;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .chat-area {
@@ -124,12 +101,6 @@ h2 {
     border: 1px solid #243653;
 }
 
-.label {
-    color: #00d9ff;
-    font-size: 11px;
-    margin-bottom: 6px;
-}
-
 .chat-box {
     background: #101a2d;
     border: 1px solid #243653;
@@ -150,22 +121,21 @@ textarea {
 }
 
 textarea::placeholder {
-    color: #687891;
-}
-
-.actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    color: #9ba9c0;
 }
 
 button {
     background: #087fff;
     color: white;
     border: none;
-    padding: 12px 22px;
+    padding: 11px 18px;
     border-radius: 10px;
     font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
 }
 
 .clear {
@@ -174,9 +144,30 @@ button {
     font-size: 12px;
 }
 
+.memory-controls {
+    margin-top: 12px;
+    padding: 12px;
+    background: #101a2d;
+    border: 1px solid #243653;
+    border-radius: 12px;
+    color: #9ba9c0;
+    font-size: 12px;
+}
+
+.memory-controls button {
+    margin: 8px 5px 0 0;
+    font-size: 11px;
+    padding: 8px 12px;
+}
+
 #status {
     color: #9ba9c0;
     font-size: 12px;
+}
+
+#memoryStatus {
+    color: #00d9ff;
+    margin-bottom: 5px;
 }
 
 footer {
@@ -187,22 +178,14 @@ footer {
 }
 
 @media(max-width:500px) {
-    h1 { font-size: 28px; }
-    .features { grid-template-columns: 1fr; }
-}
-    .memory-panel input {
-    background: #ffffff !important;
-    color: #111111 !important;
-    border: 1px solid #168cff;
-    padding: 12px;
-    width: 100%;
-    border-radius: 8px;
-    font-size: 16px;
-}
-
-.memory-panel input::placeholder {
-    color: #666666;
+    h1 {
+        font-size: 28px;
     }
+
+    .message {
+        max-width: 96%;
+    }
+}
 </style>
 </head>
 
@@ -217,18 +200,12 @@ footer {
 
 <section class="welcome">
     <h1>Meet <span>NEXURA AI</span></h1>
+
     <p class="subtitle">
         Your intelligent assistant for learning,
         creativity, ideas and technology.
     </p>
 </section>
-
-<h2>Explore NEXURA AI</h2>
-
-
-
-
-</div>
 
 <h2 class="chat-heading">💬 Chat with NEXURA AI</h2>
 
@@ -236,33 +213,54 @@ footer {
     <span style="color:#9ba9c0;font-size:13px;">
         Your conversation
     </span>
+
     <button class="clear" onclick="clearChat()">
         Clear Chat
     </button>
 </div>
 
 <div class="chat-area" id="chat">
-
-
-<div class="chat-area" id="chat">
     <div class="message ai">
-        <div class="label">NEXURA AI</div>
-        Welcome! I'm NEXURA AI. What would you like to explore today?
+        Welcome! I'm NEXURA AI.
+        What would you like to explore today?
     </div>
-
 </div>
 
 <div class="chat-box">
 
-    <textarea id="prompt"
-    placeholder="Ask NEXURA AI anything..."></textarea>
+    <textarea
+        id="prompt"
+        placeholder="Ask NEXURA AI anything..."
+    ></textarea>
 
     <div class="actions">
-        <span id="status">Demo mode</span>
+        <span id="status">Ready</span>
+
         <button onclick="sendMessage()" id="send">
             Send ➤
         </button>
     </div>
+
+</div>
+
+<div class="memory-controls">
+
+    <div id="memoryStatus">
+        🧠 Memory is ON
+    </div>
+
+    <div>
+        NEXURA can save useful preferences and
+        project information on this device.
+    </div>
+
+    <button id="memoryToggle" onclick="toggleMemory()">
+        Turn Memory Off
+    </button>
+
+    <button class="clear" onclick="clearMemory()">
+        Delete Saved Memory
+    </button>
 
 </div>
 
@@ -271,199 +269,302 @@ footer {
 <footer>
     © 2026 NEXURA AI. Building Tomorrow, Today.
 </footer>
+
 <script>
+
+// LOAD CONVERSATION HISTORY
+
 let conversationHistory = [];
 
 try {
-    conversationHistory = JSON.parse(
+    const saved = JSON.parse(
         localStorage.getItem("nexura_memory") || "[]"
     );
+
+    if (Array.isArray(saved)) {
+        conversationHistory = saved
+            .filter(item =>
+                item &&
+                ["user", "assistant"].includes(item.role) &&
+                typeof item.content === "string"
+            )
+            .slice(-20);
+    }
 } catch (error) {
     conversationHistory = [];
+}
+
+
+// AUTOMATIC MEMORY SETTINGS
+
+let memoryEnabled =
+    localStorage.getItem("nexura_memory_enabled") !== "false";
+
+function getPersonalMemories() {
+    try {
+        const memories = JSON.parse(
+            localStorage.getItem("nexura_personal_memory") || "[]"
+        );
+
+        return Array.isArray(memories) ? memories : [];
+
+    } catch (error) {
+        return [];
+    }
+}
+
+
+// AUTOMATICALLY REMEMBER USEFUL INFORMATION
+
+function autoSaveMemory(message) {
+
+    if (!memoryEnabled) return;
+
+    if (message.length > 200) return;
+
+    const sensitivePattern =
+        /password|passcode|secret code|bank details|credit card|debit card|otp|one.time password|home address|phone number|medical record|diagnosis|medication/i;
+
+    if (sensitivePattern.test(message)) return;
+
+    if (/don't remember|do not remember|don't save|do not save/i.test(message)) {
+        return;
     }
 
+    const usefulInformation =
+        /\b(my name is|my preferred name is|call me|i prefer|i like|i love|i am learning|i'm learning|i am building|i'm building|my project is)\b/i;
+
+    if (!usefulInformation.test(message)) return;
+
+    let memories = getPersonalMemories();
+
+    if (memories.includes(message)) return;
+
+    memories.push(message);
+
+    memories = memories.slice(-20);
+
+    localStorage.setItem(
+        "nexura_personal_memory",
+        JSON.stringify(memories)
+    );
+}
+
+
+// MEMORY CONTROLS
+
+function updateMemoryStatus() {
+
+    const status = document.getElementById("memoryStatus");
+    const button = document.getElementById("memoryToggle");
+
+    status.textContent = memoryEnabled
+        ? "🧠 Memory is ON"
+        : "🧠 Memory is OFF";
+
+    button.textContent = memoryEnabled
+        ? "Turn Memory Off"
+        : "Turn Memory On";
+}
+
+function toggleMemory() {
+
+    memoryEnabled = !memoryEnabled;
+
+    localStorage.setItem(
+        "nexura_memory_enabled",
+        String(memoryEnabled)
+    );
+
+    updateMemoryStatus();
+}
+
+function clearMemory() {
+
+    if (!confirm("Delete all saved personal memories?")) {
+        return;
+    }
+
+    localStorage.removeItem("nexura_personal_memory");
+
+    alert("Your saved memories have been deleted.");
+}
+
+
+// DISPLAY MESSAGES
+
+function addMessage(role, content) {
+
+    const chat = document.getElementById("chat");
+
+    const bubble = document.createElement("div");
+
+    bubble.className = "message " + role;
+
+    bubble.textContent = content;
+
+    chat.appendChild(bubble);
+}
+
+
+// RESTORE OLD CONVERSATION
+
+if (conversationHistory.length > 0) {
+
+    const chat = document.getElementById("chat");
+
+    chat.innerHTML = "";
+
+    conversationHistory.forEach(item => {
+        addMessage(item.role === "user" ? "user" : "ai", item.content);
+    });
+}
+
+
+// SEND MESSAGE
+
 async function sendMessage() {
+
     const input = document.getElementById("prompt");
     const chat = document.getElementById("chat");
     const status = document.getElementById("status");
     const send = document.getElementById("send");
 
     const message = input.value.trim();
+
     if (!message || send.disabled) return;
 
-    const userMessage = document.createElement("div");
-    userMessage.className = "message user";
-    userMessage.textContent = message;
-    chat.appendChild(userMessage);
+    addMessage("user", message);
 
     input.value = "";
 
     const loading = document.createElement("div");
+
     loading.className = "message ai";
+
     loading.textContent = "NEXURA AI is thinking...";
+
     chat.appendChild(loading);
 
     send.disabled = true;
+
     status.textContent = "Thinking...";
 
     const updatedHistory = [
         ...conversationHistory,
         { role: "user", content: message }
-    ];
+    ].slice(-20);
+
+    // SAVE APPROPRIATE PERSONAL INFORMATION
+
+    autoSaveMemory(message);
+
+    // PREPARE SAVED MEMORIES
+
+    const memories = memoryEnabled
+        ? getPersonalMemories().join("\n")
+        : "";
 
     try {
-        const response = await fetch("/.netlify/functions/chat", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-    messages: updatedHistory,
-    memory: (() => {
-        try {
-            return JSON.parse(
-                localStorage.getItem("nexura_personal_memory") || "[]"
-            ).join("\n");
-        } catch {
-            return "";
-        }
-    })()
-})
-});
+
+        const response = await fetch(
+            "/.netlify/functions/chat",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    messages: updatedHistory,
+                    memory: memories
+                })
+            }
+        );
 
         const data = await response.json();
 
         if (!response.ok || !data.reply) {
-            throw new Error(data.error || "AI service unavailable.");
+            throw new Error(
+                data.error || "AI service unavailable."
+            );
         }
 
         loading.textContent = data.reply;
 
         conversationHistory = [
-    ...updatedHistory,
-    { role: "assistant", content: data.reply }
-].slice(-20);
+            ...updatedHistory,
+            {
+                role: "assistant",
+                content: data.reply
+            }
+        ].slice(-20);
 
-localStorage.setItem(
-    "nexura_memory",
-    JSON.stringify(conversationHistory)
-);
+        localStorage.setItem(
+            "nexura_memory",
+            JSON.stringify(conversationHistory)
+        );
 
         status.textContent = "Connected";
 
     } catch (error) {
+
         loading.textContent =
             error.message || "Unable to connect. Please try again.";
 
         status.textContent = "Connection error";
-    }
 
-    send.disabled = false;
-    window.scrollTo(0, document.body.scrollHeight);
+    } finally {
+
+        send.disabled = false;
+
+        window.scrollTo(0, document.body.scrollHeight);
+
+    }
 }
+
+
+// CLEAR CONVERSATION
 
 function clearChat() {
+
     conversationHistory = [];
-localStorage.removeItem("nexura_memory");
+
+    localStorage.removeItem("nexura_memory");
+
     document.getElementById("chat").innerHTML = "";
 
-    const welcome = document.createElement("div");
-    welcome.className = "message ai";
-    welcome.textContent =
-        "Welcome back! What would you like to explore?";
-
-    document.getElementById("chat").appendChild(welcome);
-}
-
-document.getElementById("prompt").addEventListener("keydown", function(event) {
-    if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        sendMessage();
-    }
-});
-    function getPersonalMemories() {
-    try {
-        return JSON.parse(
-            localStorage.getItem("nexura_personal_memory") || "[]"
-        );
-    } catch {
-        return [];
-    }
-}
-
-function displayMemories() {
-    const list = document.getElementById("memoryList");
-    const memories = getPersonalMemories();
-
-    list.innerHTML = "";
-
-    memories.forEach((memory, index) => {
-        const item = document.createElement("div");
-        const text = document.createElement("span");
-        const button = document.createElement("button");
-
-        text.textContent = memory;
-        button.textContent = "Delete";
-
-        button.onclick = () => {
-            memories.splice(index, 1);
-
-            localStorage.setItem(
-                "nexura_personal_memory",
-                JSON.stringify(memories)
-            );
-
-            displayMemories();
-        };
-
-        item.appendChild(text);
-        item.appendChild(button);
-        list.appendChild(item);
-    });
-}
-
-function saveMemory() {
-    const input = document.getElementById("memoryInput");
-    const memory = input.value.trim();
-
-    if (!memory) {
-        alert("Please enter something to remember.");
-        return;
-    }
-
-    if (memory.length > 200) {
-        alert("Please keep each memory under 200 characters.");
-        return;
-    }
-
-    const memories = getPersonalMemories();
-
-    if (memories.length >= 20) {
-        alert("Memory limit reached. Delete an old memory first.");
-        return;
-    }
-
-    memories.push(memory);
-
-    localStorage.setItem(
-        "nexura_personal_memory",
-        JSON.stringify(memories)
+    addMessage(
+        "ai",
+        "Welcome back! What would you like to explore?"
     );
-
-    input.value = "";
-    displayMemories();
 }
 
-function clearMemory() {
-    if (!confirm("Delete all your saved personal memories?")) {
-        return;
+
+// ENTER KEY SUPPORT
+
+document.getElementById("prompt").addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Enter" && !event.shiftKey) {
+
+            event.preventDefault();
+
+            sendMessage();
+
+        }
+
     }
+);
 
-    localStorage.removeItem("nexura_personal_memory");
-    displayMemories();
-}
 
+// INITIALISE
+
+updateMemoryStatus();
 
 </script>
+
 </body>
-</html>
+    </html>
