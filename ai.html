@@ -303,9 +303,9 @@ async function sendMessage() {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                messages: updatedHistory
-            })
-        });
+    messages: updatedHistory,
+    memory: localStorage.getItem("nexura_personal_memory") || ""
+})
 
         const data = await response.json();
 
