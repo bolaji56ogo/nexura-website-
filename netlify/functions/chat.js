@@ -7,16 +7,33 @@ exports.handler = async (event) => {
   }
 
   try {
-    const { message } = JSON.parse(event.body || "{}");
+    const { messages } = JSON.parse(event.body || "{}");
 
-    if (
-      typeof message !== "string" ||
-      !message.trim() ||
-      message.length > 4000
-    ) {
+    if (!Array.isArray(messages) || messages.length === 0) {
       return {
         statusCode: 400,
-        body: JSON.stringify({ error: "Please enter a valid message." })
+        body: JSON.stringify({ error: "Please send a message." })
+      };
+    }
+
+    const validMessages = messages
+      .filter(item =>
+        item &&
+        ["user", "assistant"].includes(item.role) &&
+        typeof item.content === "string" &&
+        item.content.trim()
+      )
+      .slice(-20)
+      .map(item => ({
+        role: item.role,
+        content: item.content.trim().slice(0, 4000)
+      }));
+
+    if (!validMessages.length ||
+        validMessages[validMessages.length - 1].role !== "user") {
+      return {
+        statusCode: 400,
+        body: JSON.stringify({ error: "Invalid conversation." })
       };
     }
 
@@ -40,12 +57,9 @@ exports.handler = async (event) => {
           messages: [
             {
               role: "system",
-              content: "You are NEXURA AI, a helpful and intelligent assistant. Give clear, friendly and useful answers."
+              content: "You are NEXURA AI, a helpful and intelligent assistant. Give clear, friendly and useful answers. Remember the conversation context provided in the messages."
             },
-            {
-              role: "user",
-              content: message.trim()
-            }
+            ...validMessages
           ],
           max_completion_tokens: 1000
         })
@@ -65,9 +79,6 @@ exports.handler = async (event) => {
 
     return {
       statusCode: 200,
-      headers: {
-        "Content-Type": "application/json"
-      },
       body: JSON.stringify({
         reply: data.choices?.[0]?.message?.content ||
           "I couldn't generate a response."
