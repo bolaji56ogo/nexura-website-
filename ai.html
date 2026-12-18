@@ -587,7 +587,40 @@ document.getElementById("prompt").addEventListener(
 // INITIALISE
 
 updateMemoryStatus();
+function handleImageUpload(input) {
+    const file = input.files[0];
 
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select an image.");
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Please choose an image smaller than 5MB.");
+        input.value = "";
+        return;
+    }
+
+    const preview = document.getElementById("imagePreview");
+    const fileName = document.getElementById("fileName");
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+
+    fileName.textContent = "Selected: " + file.name;
+}
+
+document.getElementById("imageInput")
+    .addEventListener("change", function() {
+        handleImageUpload(this);
+    });
+
+document.getElementById("cameraInput")
+    .addEventListener("change", function() {
+        handleImageUpload(this);
+    });
 </script>
 
 </body>
