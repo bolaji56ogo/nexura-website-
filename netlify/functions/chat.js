@@ -7,7 +7,7 @@ exports.handler = async (event) => {
   }
 
   try {
-    const { messages } = JSON.parse(event.body || "{}");
+    const { messages, memory } = JSON.parse(event.body || "{}");
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return {
@@ -57,7 +57,16 @@ exports.handler = async (event) => {
           messages: [
             {
               role: "system",
-              content: "You are NEXURA AI, a helpful and intelligent assistant. Give clear, friendly and useful answers. Remember the conversation context provided in the messages."
+              content: `You are NEXURA AI, a helpful and intelligent assistant.
+
+Give clear, friendly and useful answers.
+
+Use the conversation history to understand context.
+
+The user's saved personal memories are:
+${typeof memory === "string" ? memory.slice(0, 3000) : "No saved memories yet."}
+
+Use these memories only when relevant. Never invent personal facts. Respect requests to forget information.`
             },
             ...validMessages
           ],
