@@ -357,6 +357,89 @@ document.getElementById("prompt").addEventListener("keydown", function(event) {
         sendMessage();
     }
 });
+    function getPersonalMemories() {
+    try {
+        return JSON.parse(
+            localStorage.getItem("nexura_personal_memory") || "[]"
+        );
+    } catch {
+        return [];
+    }
+}
+
+function displayMemories() {
+    const list = document.getElementById("memoryList");
+    const memories = getPersonalMemories();
+
+    list.innerHTML = "";
+
+    memories.forEach((memory, index) => {
+        const item = document.createElement("div");
+        const text = document.createElement("span");
+        const button = document.createElement("button");
+
+        text.textContent = memory;
+        button.textContent = "Delete";
+
+        button.onclick = () => {
+            memories.splice(index, 1);
+
+            localStorage.setItem(
+                "nexura_personal_memory",
+                JSON.stringify(memories)
+            );
+
+            displayMemories();
+        };
+
+        item.appendChild(text);
+        item.appendChild(button);
+        list.appendChild(item);
+    });
+}
+
+function saveMemory() {
+    const input = document.getElementById("memoryInput");
+    const memory = input.value.trim();
+
+    if (!memory) {
+        alert("Please enter something to remember.");
+        return;
+    }
+
+    if (memory.length > 200) {
+        alert("Please keep each memory under 200 characters.");
+        return;
+    }
+
+    const memories = getPersonalMemories();
+
+    if (memories.length >= 20) {
+        alert("Memory limit reached. Delete an old memory first.");
+        return;
+    }
+
+    memories.push(memory);
+
+    localStorage.setItem(
+        "nexura_personal_memory",
+        JSON.stringify(memories)
+    );
+
+    input.value = "";
+    displayMemories();
+}
+
+function clearMemory() {
+    if (!confirm("Delete all your saved personal memories?")) {
+        return;
+    }
+
+    localStorage.removeItem("nexura_personal_memory");
+    displayMemories();
+}
+
+displayMemories();
 </script>
 </body>
 </html>
