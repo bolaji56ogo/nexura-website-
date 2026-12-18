@@ -331,8 +331,17 @@ async function sendMessage() {
             },
             body: JSON.stringify({
     messages: updatedHistory,
-    memory: localStorage.getItem("nexura_personal_memory") || ""
+    memory: (() => {
+        try {
+            return JSON.parse(
+                localStorage.getItem("nexura_personal_memory") || "[]"
+            ).join("\n");
+        } catch {
+            return "";
+        }
+    })()
 })
+});
 
         const data = await response.json();
 
