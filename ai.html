@@ -257,16 +257,16 @@ footer {
     © 2026 NEXURA AI. Building Tomorrow, Today.
 </footer>
 <script>
-async function sendMessage() {
+let conversationHistory = [];
 
+async function sendMessage() {
     const input = document.getElementById("prompt");
     const chat = document.getElementById("chat");
     const status = document.getElementById("status");
     const send = document.getElementById("send");
 
     const message = input.value.trim();
-
-    if (!message) return;
+    if (!message || send.disabled) return;
 
     const userMessage = document.createElement("div");
     userMessage.className = "message user";
@@ -281,34 +281,44 @@ async function sendMessage() {
     chat.appendChild(loading);
 
     send.disabled = true;
-    status.textContent = "Connecting...";
+    status.textContent = "Thinking...";
+
+    const updatedHistory = [
+        ...conversationHistory,
+        { role: "user", content: message }
+    ];
 
     try {
-
         const response = await fetch("/.netlify/functions/chat", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                message: message
+                messages: updatedHistory
             })
         });
 
         const data = await response.json();
 
-        loading.textContent =
-            data.reply || data.error || "Something went wrong.";
+        if (!response.ok || !data.reply) {
+            throw new Error(data.error || "AI service unavailable.");
+        }
+
+        loading.textContent = data.reply;
+
+        conversationHistory = [
+            ...updatedHistory,
+            { role: "assistant", content: data.reply }
+        ].slice(-20);
 
         status.textContent = "Connected";
 
     } catch (error) {
-
         loading.textContent =
-            "Unable to connect. Please try again.";
+            error.message || "Unable to connect. Please try again.";
 
         status.textContent = "Connection error";
-
     }
 
     send.disabled = false;
@@ -316,6 +326,7 @@ async function sendMessage() {
 }
 
 function clearChat() {
+    conversationHistory = [];
 
     document.getElementById("chat").innerHTML = "";
 
@@ -334,6 +345,5 @@ document.getElementById("prompt").addEventListener("keydown", function(event) {
     }
 });
 </script>
-
 </body>
 </html>
