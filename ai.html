@@ -767,10 +767,9 @@ async function sendMessage() {
             "Sorry, NEXURA couldn't complete your request: " +
             error.message;
 
-    } finally {
+        } finally {
         sendButton.disabled = false;
         messageInput.focus();
-    }
     }
 }
 
