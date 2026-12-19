@@ -114,24 +114,28 @@ async function askGroq(model, messages, maxTokens) {
         throw new Error("GROQ_API_KEY is missing.");
     }
 
+    const requestBody = {
+        model: model,
+        messages: messages,
+        max_completion_tokens: maxTokens,
+        temperature: 0.7,
+        reasoning_effort: "medium",
+        stream: false
+    };
+
+    // Hidden reasoning format is supported by Qwen,
+    // but not by GPT-OSS 20B.
+    if (model === VISION_MODEL) {
+        requestBody.reasoning_format = "hidden";
+    }
+
     const response = await fetch(GROQ_URL, {
         method: "POST",
-
         headers: {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${apiKey}`
         },
-
-        body: JSON.stringify({
-            model: model,
-            messages: messages,
-            max_completion_tokens: maxTokens,
-            temperature: 0.7,
-            reasoning_effort: "medium",
-            reasoning_format: "hidden",
-            stream: false
-        }),
-
+        body: JSON.stringify(requestBody),
         signal: AbortSignal.timeout(120000)
     });
 
@@ -139,11 +143,22 @@ async function askGroq(model, messages, maxTokens) {
 
     if (!response.ok) {
         console.error("Groq API error:", data);
-
         throw new Error(
             data.error?.message || "AI service request failed."
         );
     }
+
+    const answer = data.choices?.[0]?.message?.content;
+
+    if (!answer) {
+        throw new Error("The AI returned an empty response.");
+    }
+
+    return {
+        reply: answer,
+        finishReason: data.choices?.[0]?.finish_reason
+    };
+}
 
     const answer = data.choices?.[0]?.message?.content;
 
