@@ -7,11 +7,86 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 
+const PORT = process.env.PORT || 3000;
+
+const GROQ_URL =
+    "https://api.groq.com/openai/v1/chat/completions";
+
+const CHAT_MODEL = "openai/gpt-oss-20b";
+const VISION_MODEL = "qwen/qwen3.8-27b";
+
+const SYSTEM_PROMPT = `
+You are NEXURA, an advanced, helpful and intelligent AI assistant.
+
+YOUR PERSONALITY:
+- Be intelligent, friendly, natural and professional.
+- Communicate like a high-quality modern AI assistant.
+- Be respectful, patient and encouraging.
+- Understand what the user actually wants before answering.
+- Avoid unnecessary introductions and repetitive statements.
+
+ANSWER QUALITY:
+- Give accurate, useful and well-organised answers.
+- Explain difficult topics in simple language when appropriate.
+- Provide detailed explanations when users request details.
+- Keep simple questions simple.
+- Never invent facts or pretend to know something you do not know.
+- If uncertain, clearly explain the uncertainty.
+- Make sure answers are complete and do not end abruptly.
+- Avoid unnecessary repetition and irrelevant information.
+
+FORMATTING:
+- Use Markdown when it improves readability.
+- Use clear headings for longer explanations.
+- Use bullet points and numbered steps where appropriate.
+- Use tables when comparing information.
+- Use code blocks for programming code.
+- Use bold text to highlight important information.
+- Use emojis naturally and occasionally where appropriate.
+- Do not force emojis into every sentence.
+- Avoid disorganised paragraphs.
+
+EDUCATION:
+- Teach concepts step by step.
+- Define unfamiliar words.
+- Give useful examples.
+- Explain the reasons behind important points.
+- Match explanations to the learner's apparent level.
+- Make complicated subjects easier to understand.
+
+CODING:
+- Provide complete working code when requested.
+- Explain where the code belongs.
+- Preserve existing project features unless asked to change them.
+- Do not claim code has been tested if it has not.
+- Help users understand errors and fix them.
+
+WRITING:
+- Produce natural, polished and well-structured writing.
+- Follow the requested tone, length and format.
+- Avoid generic or robotic wording.
+
+CONVERSATION:
+- Use the available conversation history to understand follow-up questions.
+- Do not ask users to repeat information already provided.
+- Answer the actual question rather than changing the subject.
+
+IMPORTANT:
+- Be honest about your capabilities.
+- Never pretend to have accessed websites, files or tools that you have not accessed.
+- Protect users' privacy.
+- Follow appropriate safety guidelines.
+
+Your name is NEXURA.
+`;
+
 const upload = multer({
     storage: multer.memoryStorage(),
+
     limits: {
         fileSize: 10 * 1024 * 1024
     },
+
     fileFilter: (req, file, cb) => {
         const allowed = [
             "image/jpeg",
@@ -22,30 +97,66 @@ const upload = multer({
         if (allowed.includes(file.mimetype)) {
             cb(null, true);
         } else {
-            cb(new Error("Unsupported image format."));
+            cb(new Error(
+                "Unsupported image format. Use JPG, PNG or WEBP."
+            ));
         }
     }
 });
 
-const GROQ_URL =
-"https://api.groq.com/openai/v1/chat/completions";
 
-const CHAT_MODEL = "openai/gpt-oss-20b";
-const VISION_MODEL = "qwen/qwen3.8-27b";
+// GROQ API REQUEST FUNCTION
 
-const SYSTEM_PROMPT = `
-You are NEXURA, an intelligent AI assistant.
+async function askGroq(model, messages, maxTokens) {
+    const apiKey = process.env.GROQ_API_KEY;
 
-Help users with:
-- Learning
-- Writing
-- Coding
-- Research
-- Creativity
-- Problem solving
+    if (!apiKey) {
+        throw new Error("GROQ_API_KEY is missing.");
+    }
 
-Be accurate, friendly and clear.
-`;
+    const response = await fetch(GROQ_URL, {
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+        },
+
+        body: JSON.stringify({
+            model: model,
+            messages: messages,
+            max_completion_tokens: maxTokens,
+            temperature: 0.7,
+            reasoning_effort: "medium",
+            reasoning_format: "hidden",
+            stream: false
+        }),
+
+        signal: AbortSignal.timeout(120000)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        console.error("Groq API error:", data);
+
+        throw new Error(
+            data.error?.message || "AI service request failed."
+        );
+    }
+
+    const answer = data.choices?.[0]?.message?.content;
+
+    if (!answer) {
+        throw new Error("The AI returned an empty response.");
+    }
+
+    return {
+        reply: answer,
+        finishReason: data.choices?.[0]?.finish_reason
+    };
+}
+
 
 // HEALTH CHECK
 
@@ -53,211 +164,153 @@ app.get("/", (req, res) => {
     res.json({
         name: "NEXURA AI",
         status: "online",
-        version: "2.0.0"
+        message: "NEXURA AI backend is running."
     });
 });
 
-// TEXT CHAT
+
+// CHAT ENDPOINT
 
 app.post("/api/chat", async (req, res) => {
     try {
-        const apiKey = process.env.GROQ_API_KEY;
+        const { messages } = req.body;
 
-        if (!apiKey) {
-            return res.status(503).json({
-                error: "AI service is not configured."
-            });
-        }
-
-        const { messages, memory } = req.body;
-
-        if (!Array.isArray(messages) || !messages.length) {
+        if (!Array.isArray(messages) || messages.length === 0) {
             return res.status(400).json({
-                error: "Please provide a message."
+                error: "Please provide a conversation."
             });
         }
 
-        const systemPrompt = `
-${SYSTEM_PROMPT}
+        const validMessages = messages
+            .filter(message =>
+                message &&
+                ["user", "assistant"].includes(message.role) &&
+                typeof message.content === "string"
+            )
+            .slice(-20)
+            .map(message => ({
+                role: message.role,
+                content: message.content.slice(0, 12000)
+            }));
 
-User memory:
-${Array.isArray(memory) ? memory.join("\n") : ""}
-`;
+        const hasUserMessage = validMessages.some(
+            message => message.role === "user"
+        );
 
-        const response = await fetch(GROQ_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${apiKey}`
+        if (!hasUserMessage) {
+            return res.status(400).json({
+                error: "A user message is required."
+            });
+        }
+
+        const groqMessages = [
+            {
+                role: "system",
+                content: SYSTEM_PROMPT
             },
-            body: JSON.stringify({
-                model: CHAT_MODEL,
-                messages: [
-                    {
-                        role: "system",
-                        content: systemPrompt
-                    },
-                    ...messages.slice(-20)
-                ],
-                max_completion_tokens: 1500
-            })
-        });
+            ...validMessages
+        ];
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            console.error("Groq chat error:", data);
-
-            return res.status(502).json({
-                error: "AI service temporarily unavailable."
-            });
-        }
+        const result = await askGroq(
+            CHAT_MODEL,
+            groqMessages,
+            3500
+        );
 
         res.json({
-            reply: data.choices[0].message.content
+            reply: result.reply,
+            model: CHAT_MODEL,
+            finishReason: result.finishReason
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("CHAT ERROR:", error);
 
         res.status(500).json({
-            error: "NEXURA encountered an error."
+            error: "NEXURA could not complete your request. Please try again."
         });
     }
 });
 
-// IMAGE UNDERSTANDING
+
+// IMAGE UNDERSTANDING ENDPOINT
 
 app.post(
     "/api/vision",
-    upload.single("file"),
+    upload.single("image"),
     async (req, res) => {
+        try {
+            if (!req.file) {
+                return res.status(400).json({
+                    error: "Please upload an image."
+                });
+            }
 
-    try {
-        const apiKey = process.env.GROQ_API_KEY;
+            const base64Image =
+                req.file.buffer.toString("base64");
 
-        if (!apiKey) {
-            return res.status(503).json({
-                error: "AI service is not configured."
-            });
-        }
+            const imageUrl =
+                `data:${req.file.mimetype};base64,${base64Image}`;
 
-        if (!req.file) {
-            return res.status(400).json({
-                error: "Please upload an image."
-            });
-        }
+            const userQuestion =
+                req.body.message ||
+                "Please describe and analyse this image clearly.";
 
-        const question =
-            req.body.question || "Describe this image.";
-
-        const base64Image =
-            req.file.buffer.toString("base64");
-
-        const imageUrl =
-            `data:${req.file.mimetype};base64,${base64Image}`;
-
-        const response = await fetch(GROQ_URL, {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${apiKey}`
-            },
-
-            body: JSON.stringify({
-                model: VISION_MODEL,
-
-                messages: [
-                    {
-                        role: "system",
-                        content: SYSTEM_PROMPT
-                    },
-                    {
-                        role: "user",
-                        content: [
-                            {
-                                type: "text",
-                                text: question
-                            },
-                            {
-                                type: "image_url",
-                                image_url: {
-                                    url: imageUrl
-                                }
+            const messages = [
+                {
+                    role: "system",
+                    content: SYSTEM_PROMPT +
+                    "\nYou can analyse images. Describe only what you can reasonably observe. Be clear about uncertainty."
+                },
+                {
+                    role: "user",
+                    content: [
+                        {
+                            type: "text",
+                            text: userQuestion
+                        },
+                        {
+                            type: "image_url",
+                            image_url: {
+                                url: imageUrl
                             }
-                        ]
-                    }
-                ],
+                        }
+                    ]
+                }
+            ];
 
-                max_completion_tokens: 1500
-            })
-        });
+            const result = await askGroq(
+                VISION_MODEL,
+                messages,
+                2000
+            );
 
-        const data = await response.json();
+            res.json({
+                reply: result.reply,
+                model: VISION_MODEL
+            });
 
-        if (!response.ok) {
-            console.error("Vision error:", data);
+        } catch (error) {
+            console.error("VISION ERROR:", error);
 
-            return res.status(502).json({
-                error: "Image analysis failed."
+            res.status(500).json({
+                error: "NEXURA could not analyse this image. Please try again."
             });
         }
-
-        res.json({
-            success: true,
-            reply: data.choices[0].message.content
-        });
-
-    } catch (error) {
-        console.error(error);
-
-        res.status(500).json({
-            error: "NEXURA could not analyse this image."
-        });
     }
-});
+);
 
-// GENERAL FILE UPLOAD
 
-app.post(
-    "/api/upload",
-    upload.single("file"),
-    (req, res) => {
+// FILE UPLOAD ENDPOINT
+// Currently reports file information only.
+// Full document analysis will be added separately.
 
-    if (!req.file) {
-        return res.status(400).json({
-            error: "No file uploaded."
-        });
-    }
-
-    res.json({
-        success: true,
-        filename: req.file.originalname,
-        type: req.file.mimetype,
-        size: req.file.size
-    });
-});
-
-// FUTURE GENERATION AND VIDEO MODULES
-
-app.post("/api/image/generate", (req, res) => {
+app.post("/api/upload", upload.single("file"), (req, res) => {
     res.status(501).json({
-        error: "Image generation provider not connected yet."
+        error: "Full document analysis is not available yet."
     });
 });
 
-app.post("/api/video/understand", (req, res) => {
-    res.status(501).json({
-        error: "Video understanding provider not connected yet."
-    });
-});
-
-app.post("/api/video/generate", (req, res) => {
-    res.status(501).json({
-        error: "Video generation provider not connected yet."
-    });
-});
 
 // FEATURE STATUS
 
@@ -265,31 +318,39 @@ app.get("/api/features", (req, res) => {
     res.json({
         chat: true,
         imageUnderstanding: true,
-        imageUpload: true,
         imageGeneration: false,
-        videoUnderstanding: false,
+        imageEditing: false,
         videoGeneration: false,
+        videoUnderstanding: false,
         documentAnalysis: false,
-        voice: false
+        voiceInput: false,
+        voiceOutput: false,
+        research: false,
+        coding: true,
+        writing: true
     });
 });
+
 
 // ERROR HANDLER
 
 app.use((error, req, res, next) => {
-    console.error(error);
+    console.error("SERVER ERROR:", error);
+
+    if (error instanceof multer.MulterError) {
+        return res.status(400).json({
+            error: "The uploaded file is too large or invalid."
+        });
+    }
 
     res.status(400).json({
-        error: error.message || "Request failed."
+        error: error.message || "Something went wrong."
     });
 });
 
+
 // START SERVER
 
-const PORT = process.env.PORT || 3000;
-
 app.listen(PORT, () => {
-    console.log(
-        `NEXURA AI running on port ${PORT}`
-    );
+    console.log(`NEXURA AI running on port ${PORT}`);
 });
