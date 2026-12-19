@@ -1,11 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>NEXURA AI</title>
 
+<!-- MARKDOWN LIBRARIES -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
 <style>
+
+/* GENERAL */
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -14,7 +23,7 @@
 
 body {
     background: #080d19;
-    color: #fff;
+    color: white;
     font-family: Arial, sans-serif;
     height: 100dvh;
     overflow: hidden;
@@ -51,6 +60,7 @@ button {
     font-weight: bold;
     color: #168cff;
     margin: 8px 0 25px;
+    letter-spacing: 2px;
 }
 
 .side-btn {
@@ -126,7 +136,7 @@ button {
     font-size: 12px;
 }
 
-/* CHAT */
+/* CHAT AREA */
 
 .chat-area {
     flex: 1;
@@ -159,12 +169,13 @@ button {
     margin: auto;
 }
 
+/* MESSAGES */
+
 .message {
-    padding: 14px 16px;
-    margin: 14px 0;
+    padding: 15px 17px;
+    margin: 16px 0;
     border-radius: 14px;
-    line-height: 1.7;
-    white-space: pre-wrap;
+    line-height: 1.75;
     overflow-wrap: anywhere;
 }
 
@@ -172,12 +183,134 @@ button {
     background: #172b49;
     max-width: 85%;
     margin-left: auto;
+    white-space: pre-wrap;
 }
 
 .ai-message {
     background: #101b2e;
     border: 1px solid #233550;
-    max-width: 95%;
+    max-width: 100%;
+    font-size: 15px;
+}
+
+/* AI FORMATTING */
+
+.ai-message h1,
+.ai-message h2,
+.ai-message h3,
+.ai-message h4 {
+    color: #58aaff;
+    margin: 22px 0 12px;
+    line-height: 1.4;
+}
+
+.ai-message h1 {
+    font-size: 25px;
+}
+
+.ai-message h2 {
+    font-size: 21px;
+}
+
+.ai-message h3 {
+    font-size: 18px;
+}
+
+.ai-message p {
+    margin: 12px 0;
+}
+
+.ai-message strong {
+    color: #ffffff;
+}
+
+.ai-message em {
+    color: #b9d9ff;
+}
+
+.ai-message ul,
+.ai-message ol {
+    padding-left: 25px;
+    margin: 14px 0;
+}
+
+.ai-message li {
+    margin: 8px 0;
+}
+
+.ai-message blockquote {
+    border-left: 3px solid #168cff;
+    padding: 10px 15px;
+    margin: 15px 0;
+    background: #172b49;
+    border-radius: 5px;
+}
+
+.ai-message pre {
+    background: #030916;
+    border: 1px solid #30415f;
+    padding: 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    margin: 15px 0;
+}
+
+.ai-message code {
+    font-family: monospace;
+    background: #1a2942;
+    padding: 3px 6px;
+    border-radius: 5px;
+    color: #75c3ff;
+}
+
+.ai-message pre code {
+    background: transparent;
+    padding: 0;
+    color: #d8eaff;
+}
+
+.ai-message table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 15px 0;
+    display: block;
+    overflow-x: auto;
+}
+
+.ai-message th,
+.ai-message td {
+    border: 1px solid #30415f;
+    padding: 10px;
+    text-align: left;
+}
+
+.ai-message th {
+    background: #172b49;
+}
+
+.ai-message a {
+    color: #58aaff;
+    overflow-wrap: anywhere;
+}
+
+.ai-message hr {
+    border: none;
+    border-top: 1px solid #30415f;
+    margin: 20px 0;
+}
+
+/* LOADING */
+
+.typing {
+    color: #8fc6ff;
+    font-size: 13px;
+    animation: pulse 1.3s infinite;
+}
+
+@keyframes pulse {
+    50% {
+        opacity: .4;
+    }
 }
 
 /* INPUT */
@@ -234,6 +367,11 @@ button {
     background: #0873d9;
 }
 
+.send-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
 .note {
     color: #657994;
     font-size: 11px;
@@ -241,7 +379,7 @@ button {
     margin-top: 10px;
 }
 
-/* ATTACHMENT BUTTON */
+/* ATTACHMENTS */
 
 .attach-area {
     position: relative;
@@ -361,7 +499,16 @@ button {
     .send-btn {
         padding: 12px;
     }
+
+    .message {
+        max-width: 100%;
+    }
+
+    .ai-message {
+        font-size: 14px;
+    }
 }
+
 </style>
 </head>
 
@@ -373,11 +520,14 @@ button {
 
 <aside class="sidebar" id="sidebar">
 
-<button class="close-sidebar" onclick="toggleSidebar()">×</button>
+<button class="close-sidebar"
+onclick="toggleSidebar()">×</button>
 
 <div class="logo">NEXURA</div>
 
-<button class="side-btn" onclick="newChat()">＋ New Chat</button>
+<button class="side-btn" onclick="newChat()">
+＋ New Chat
+</button>
 
 <div class="section-title">AI STUDIO</div>
 
@@ -403,26 +553,35 @@ button {
 <button class="side-btn" onclick="showFeature('Settings')">⚙️ Settings</button>
 
 <div class="sidebar-bottom">
-<button class="side-btn">NEXURA AI · v1.0</button>
+
+<button class="side-btn">
+NEXURA AI · v2.0
+</button>
+
 </div>
 
 </aside>
 
-<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+<div class="overlay"
+id="overlay"
+onclick="toggleSidebar()"></div>
 
-<!-- MAIN CHAT -->
+<!-- MAIN -->
 
 <main class="main">
 
 <header class="topbar">
 
-<button class="menu-btn" onclick="toggleSidebar()">☰</button>
+<button class="menu-btn"
+onclick="toggleSidebar()">☰</button>
 
 <div class="top-title">NEXURA AI</div>
 
 <div class="online">● Online</div>
 
 </header>
+
+<!-- CHAT -->
 
 <div class="chat-area" id="chatArea">
 
@@ -432,7 +591,7 @@ button {
 
 <p>
 One Platform. Endless Possibilities.<br>
-What would you like to explore today?
+What would you like to explore today? ✨
 </p>
 
 </div>
@@ -447,7 +606,8 @@ What would you like to explore today?
 
 <div class="input-box">
 
-<div class="selected-file" id="selectedFile"></div>
+<div class="selected-file"
+id="selectedFile"></div>
 
 <div class="input-row">
 
@@ -462,108 +622,176 @@ onclick="toggleAttachMenu(event)">+</button>
 
 <div class="attach-menu" id="attachMenu">
 
-<button class="attach-option" type="button"
+<button class="attach-option"
+type="button"
 onclick="selectFile('fileInput')">
 📎 <span>Upload files</span>
 </button>
 
-<button class="attach-option" type="button"
+<button class="attach-option"
+type="button"
 onclick="selectFile('imageInput')">
 🖼️ <span>Upload photos</span>
 </button>
 
-<button class="attach-option" type="button"
+<button class="attach-option"
+type="button"
 onclick="selectFile('cameraInput')">
 📷 <span>Take a picture</span>
 </button>
 
-<button class="attach-option" type="button"
+<button class="attach-option"
+type="button"
 onclick="selectFile('videoInput')">
 🎥 <span>Upload video</span>
 </button>
 
 </div>
+
 </div>
 
-<input type="file" id="fileInput" hidden
+<input type="file"
+id="fileInput"
+hidden
 accept=".pdf,.doc,.docx,.txt,.csv,.xlsx,.pptx">
 
-<input type="file" id="imageInput" hidden
-accept="image/*">
+<input type="file"
+id="imageInput"
+hidden
+accept="image/jpeg,image/png,image/webp">
 
-<input type="file" id="cameraInput" hidden
-accept="image/*" capture="environment">
+<input type="file"
+id="cameraInput"
+hidden
+accept="image/jpeg,image/png,image/webp"
+capture="environment">
 
-<input type="file" id="videoInput" hidden
+<input type="file"
+id="videoInput"
+hidden
 accept="video/*">
 
-<textarea id="messageInput"
+<textarea
+id="messageInput"
 rows="1"
-placeholder="Message NEXURA..."></textarea>
+placeholder="Message NEXURA..."
+></textarea>
 
-<button class="send-btn" id="sendButton"
-type="button" onclick="sendMessage()">↑</button>
+<button class="send-btn"
+id="sendButton"
+type="button"
+onclick="sendMessage()">↑</button>
 
 </div>
 
 </div>
 
-<p class="note">NEXURA AI can make mistakes. Check important information.</p>
+<p class="note">
+NEXURA AI can make mistakes. Check important information.
+</p>
 
 </div>
 
 </main>
+
 </div>
 
 <script>
 
-/* BACKEND CONNECTION */
+/* BACKEND */
+
+const API_BASE =
+"https://nexura-ai-api.onrender.com";
 
 const API_URL =
-"https://nexura-ai-api.onrender.com/api/chat";
+API_BASE + "/api/chat";
 
 /* APP DATA */
 
 let conversationHistory = [];
-
-let personalMemory =
-localStorage.getItem("nexura_personal_memory") || "";
 
 let memoryEnabled =
 localStorage.getItem("nexura_memory_enabled") !== "false";
 
 let selectedFile = null;
 
+let isSending = false;
+
 /* ELEMENTS */
 
-const sidebar = document.getElementById("sidebar");
-const overlay = document.getElementById("overlay");
-const attachMenu = document.getElementById("attachMenu");
-const plusButton = document.getElementById("plusButton");
-const messageInput = document.getElementById("messageInput");
-const messages = document.getElementById("messages");
+const sidebar =
+document.getElementById("sidebar");
+
+const overlay =
+document.getElementById("overlay");
+
+const attachMenu =
+document.getElementById("attachMenu");
+
+const plusButton =
+document.getElementById("plusButton");
+
+const messageInput =
+document.getElementById("messageInput");
+
+const messages =
+document.getElementById("messages");
+
+const chatArea =
+document.getElementById("chatArea");
+
+const sendButton =
+document.getElementById("sendButton");
+
+/* MARKDOWN CONFIGURATION */
+
+marked.setOptions({
+    gfm: true,
+    breaks: true
+});
 
 /* SIDEBAR */
 
 function toggleSidebar() {
+
     sidebar.classList.toggle("open");
+
     overlay.classList.toggle("open");
+
 }
 
 function closeSidebar() {
+
     sidebar.classList.remove("open");
+
     overlay.classList.remove("open");
+
 }
 
-/* ATTACHMENT MENU */
+/* ATTACHMENTS */
 
 function toggleAttachMenu(event) {
 
     event.stopPropagation();
 
-    const isOpen = attachMenu.classList.toggle("open");
+    const isOpen =
+        attachMenu.classList.toggle("open");
 
-    plusButton.setAttribute("aria-expanded", isOpen);
+    plusButton.setAttribute(
+        "aria-expanded",
+        isOpen
+    );
+
+}
+
+function closeAttachMenu() {
+
+    attachMenu.classList.remove("open");
+
+    plusButton.setAttribute(
+        "aria-expanded",
+        "false"
+    );
 
 }
 
@@ -575,14 +803,6 @@ document.addEventListener("click", function(event) {
 
 });
 
-function closeAttachMenu() {
-
-    attachMenu.classList.remove("open");
-
-    plusButton.setAttribute("aria-expanded", "false");
-
-}
-
 /* FILE PICKER */
 
 function selectFile(inputId) {
@@ -593,126 +813,275 @@ function selectFile(inputId) {
 
 }
 
-/* HANDLE SELECTED FILE */
+/* FILE SELECTION */
 
 function handleFileSelection(event) {
+
     const file = event.target.files[0];
 
     if (!file) return;
 
-    if (file.size > 10 * 1024 * 1024) {
-        alert("File is too large. Maximum size is 10MB.");
+    if (!file.type.startsWith("image/")) {
+
+        alert(
+            "Document and video analysis are not connected yet. Please select an image."
+        );
+
         event.target.value = "";
+
+        return;
+    }
+
+    if (![
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ].includes(file.type)) {
+
+        alert("Please select a JPG, PNG or WEBP image.");
+
+        event.target.value = "";
+
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+
+        alert("Maximum image size is 10MB.");
+
+        event.target.value = "";
+
         return;
     }
 
     selectedFile = file;
 
-    const selectedFileBox = document.getElementById("selectedFile");
+    const box =
+        document.getElementById("selectedFile");
 
-    selectedFileBox.style.display = "block";
-    selectedFileBox.textContent = "📎 " + file.name;
+    box.style.display = "block";
 
-    const removeButton = document.createElement("button");
+    box.textContent = "🖼️ " + file.name;
+
+    const removeButton =
+        document.createElement("button");
+
     removeButton.textContent = "Remove";
+
     removeButton.className = "remove-file";
+
     removeButton.type = "button";
 
     removeButton.onclick = removeSelectedFile;
 
-    selectedFileBox.appendChild(removeButton);
+    box.appendChild(removeButton);
+
 }
 
-["fileInput", "imageInput", "cameraInput", "videoInput"].forEach(id => {
-    document.getElementById(id).addEventListener("change", handleFileSelection);
+[
+    "fileInput",
+    "imageInput",
+    "cameraInput",
+    "videoInput"
+].forEach(id => {
+
+    document.getElementById(id)
+        .addEventListener("change", handleFileSelection);
+
 });
 
+/* REMOVE FILE */
+
 function removeSelectedFile() {
+
     selectedFile = null;
 
-    document.getElementById("selectedFile").style.display = "none";
-    document.getElementById("selectedFile").textContent = "";
+    const box =
+        document.getElementById("selectedFile");
 
-    ["fileInput", "imageInput", "cameraInput", "videoInput"].forEach(id => {
+    box.style.display = "none";
+
+    box.textContent = "";
+
+    [
+        "fileInput",
+        "imageInput",
+        "cameraInput",
+        "videoInput"
+    ].forEach(id => {
+
         document.getElementById(id).value = "";
+
     });
+
 }
 
-/* DISPLAY MESSAGES */
+/* MESSAGE DISPLAY */
 
 function addMessage(text, sender) {
-    const message = document.createElement("div");
+
+    const message =
+        document.createElement("div");
 
     message.className =
-        sender === "user" ? "message user-message" : "message ai-message";
+        sender === "user"
+        ? "message user-message"
+        : "message ai-message";
 
-    message.textContent = text;
+    if (sender === "ai") {
+
+        try {
+
+            const html =
+                marked.parse(text || "");
+
+            message.innerHTML =
+                DOMPurify.sanitize(html, {
+                    USE_PROFILES: {
+                        html: true
+                    }
+                });
+
+        } catch (error) {
+
+            message.textContent = text;
+
+        }
+
+    } else {
+
+        message.textContent = text;
+
+    }
 
     messages.appendChild(message);
 
-    document.getElementById("welcome").style.display = "none";
+    document.getElementById("welcome").style.display =
+        "none";
 
-    document.getElementById("chatArea").scrollTop =
-        document.getElementById("chatArea").scrollHeight;
+    scrollToBottom();
 
     return message;
+
+}
+
+/* SCROLL */
+
+function scrollToBottom() {
+
+    chatArea.scrollTop =
+        chatArea.scrollHeight;
+
 }
 
 /* SAVE CONVERSATION */
 
 function saveConversation() {
-    localStorage.setItem(
-        "nexura_memory",
-        JSON.stringify(conversationHistory)
-    );
+
+    try {
+
+        localStorage.setItem(
+            "nexura_memory",
+            JSON.stringify(conversationHistory)
+        );
+
+    } catch (error) {
+
+        console.error("Could not save conversation:", error);
+
+    }
+
+}
+
+/* LOADING MESSAGE */
+
+function showLoading(file) {
+
+    const loading =
+        document.createElement("div");
+
+    loading.className =
+        "message ai-message typing";
+
+    loading.textContent =
+        file
+        ? "🖼️ NEXURA is analysing your image..."
+        : "🧠 NEXURA is thinking...";
+
+    messages.appendChild(loading);
+
+    scrollToBottom();
+
+    return loading;
+
 }
 
 /* SEND MESSAGE */
 
 async function sendMessage() {
-    const text = messageInput.value.trim();
+
+    if (isSending) return;
+
+    const text =
+        messageInput.value.trim();
 
     if (!text && !selectedFile) return;
 
     const file = selectedFile;
 
     if (file && !file.type.startsWith("image/")) {
-        alert("For now, NEXURA supports image analysis only. Document and video analysis are coming later.");
+
+        alert("Only image analysis is currently supported.");
+
         return;
     }
 
-    addMessage(
-        file ? "🖼️ Image: " + file.name + (text ? "\n" + text : "") : text,
-        "user"
-    );
+    const userText =
+        file
+        ? "🖼️ Image: " + file.name +
+          (text ? "\n" + text : "")
+        : text;
+
+    addMessage(userText, "user");
 
     conversationHistory.push({
+
         role: "user",
-        content: text || "Please analyse this image."
+
+        content: text ||
+            "Please analyse this image."
+
     });
 
     messageInput.value = "";
+
     messageInput.style.height = "auto";
 
-    const loadingMessage = addMessage(
-        file ? "NEXURA is analysing your image..." : "NEXURA is thinking...",
-        "ai"
-    );
+    const loading =
+        showLoading(file);
 
-    const sendButton = document.getElementById("sendButton");
+    isSending = true;
+
     sendButton.disabled = true;
 
     try {
+
         let response;
 
         if (file) {
-            const formData = new FormData();
+
+            const formData =
+                new FormData();
 
             formData.append("file", file);
-            formData.append("question", text || "Describe and analyse this image.");
+
+            formData.append(
+                "question",
+                text || "Describe and analyse this image."
+            );
 
             response = await fetch(
-                "https://nexura-ai-api.onrender.com/api/vision",
+                API_BASE + "/api/vision",
                 {
                     method: "POST",
                     body: formData
@@ -720,165 +1089,153 @@ async function sendMessage() {
             );
 
         } else {
+
+            const messagesToSend =
+                memoryEnabled
+                ? conversationHistory.slice(-20)
+                : conversationHistory.slice(-1);
+
             response = await fetch(API_URL, {
+
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({
-                    messages: conversationHistory
+
+                    messages: messagesToSend
+
                 })
+
             });
+
         }
 
-        const data = await response.json();
+        let data;
+
+        try {
+
+            data = await response.json();
+
+        } catch (error) {
+
+            throw new Error(
+                "The server returned an invalid response."
+            );
+
+        }
 
         if (!response.ok) {
-            throw new Error(data.error || "The AI service returned an error.");
+
+            throw new Error(
+                data.error ||
+                "The AI service returned an error."
+            );
+
         }
 
-        loadingMessage.remove();
+        const reply =
+            data.reply ||
+            "I couldn't generate a response.";
 
-        const reply = data.reply || "I couldn't generate a response.";
+        loading.remove();
 
         addMessage(reply, "ai");
 
         conversationHistory.push({
+
             role: "assistant",
+
             content: reply
+
         });
 
         saveConversation();
 
         if (file) {
-            selectedFile = null;
 
-            const fileInput = document.getElementById("fileInput");
-            const imageInput = document.getElementById("imageInput");
-            const cameraInput = document.getElementById("cameraInput");
+            removeSelectedFile();
 
-            if (fileInput) fileInput.value = "";
-            if (imageInput) imageInput.value = "";
-            if (cameraInput) cameraInput.value = "";
         }
 
     } catch (error) {
-        loadingMessage.textContent =
-            "Sorry, NEXURA couldn't complete your request: " +
+
+        loading.textContent =
+            "⚠️ Sorry, NEXURA couldn't complete your request: " +
             error.message;
 
-        } finally {
+        console.error(error);
+
+    } finally {
+
+        isSending = false;
+
         sendButton.disabled = false;
+
         messageInput.focus();
+
     }
+
 }
 
 /* ENTER TO SEND */
 
 messageInput.addEventListener("keydown", function(event) {
-    if (event.key === "Enter" && !event.shiftKey) {
+
+    if (
+        event.key === "Enter" &&
+        !event.shiftKey
+    ) {
+
         event.preventDefault();
+
         sendMessage();
+
     }
+
 });
 
-/* AUTO RESIZE INPUT */
+/* AUTO RESIZE */
 
 messageInput.addEventListener("input", function() {
+
     this.style.height = "auto";
-    this.style.height = Math.min(this.scrollHeight, 130) + "px";
+
+    this.style.height =
+        Math.min(this.scrollHeight, 130) + "px";
+
 });
 
 /* NEW CHAT */
 
 function newChat() {
+
+    if (isSending) return;
+
     conversationHistory = [];
 
     messages.innerHTML = "";
 
-    document.getElementById("welcome").style.display = "block";
+    document.getElementById("welcome").style.display =
+        "block";
 
     saveConversation();
 
     removeSelectedFile();
+
     closeSidebar();
+
 }
 
-/* CHAT HISTORY */
+/* HISTORY */
 
 function showHistory() {
-    const saved = localStorage.getItem("nexura_memory");
+
+    const saved =
+        localStorage.getItem("nexura_memory");
 
     if (!saved || saved === "[]") {
-        alert("You don't have any saved conversations yet.");
-        return;
-    }
 
-    alert("Your conversation history is saved on this device.");
-    closeSidebar();
-}
-
-/* MEMORY */
-
-function showMemory() {
-    memoryEnabled = !memoryEnabled;
-
-    localStorage.setItem(
-        "nexura_memory_enabled",
-        memoryEnabled
-    );
-
-    alert(
-        "NEXURA memory is now " +
-        (memoryEnabled ? "enabled." : "disabled.")
-    );
-
-    closeSidebar();
-}
-
-/* FEATURE PLACEHOLDERS */
-
-function showFeature(name) {
-    alert(
-        name +
-        " is part of the NEXURA roadmap. This feature is not connected yet."
-    );
-
-    closeSidebar();
-}
-
-/* RESTORE SAVED CONVERSATION */
-
-function restoreConversation() {
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem("nexura_memory") || "[]"
-        );
-
-        if (Array.isArray(saved)) {
-            conversationHistory = saved;
-
-            saved.forEach(item => {
-                if (item.role === "user") {
-                    addMessage(item.content, "user");
-                }
-
-                if (item.role === "assistant") {
-                    addMessage(item.content, "ai");
-                }
-            });
-        }
-
-    } catch (error) {
-        conversationHistory = [];
-    }
-}
-
-/* START NEXURA */
-
-restoreConversation();
-
-</script>
-
-</body>
-</html>
+        alert("You don't have a
