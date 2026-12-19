@@ -745,10 +745,19 @@ document.getElementById("sendButton");
 
 /* MARKDOWN CONFIGURATION */
 
-marked.setOptions({
-    gfm: true,
-    breaks: true
-});
+if (
+    typeof marked === "undefined" ||
+    typeof DOMPurify === "undefined"
+) {
+    console.error("NEXURA Markdown libraries failed to load.");
+} else {
+    console.log("NEXURA Markdown libraries loaded successfully.");
+
+    marked.setOptions({
+        gfm: true,
+        breaks: true
+    });
+}
 
 /* SIDEBAR */
 
