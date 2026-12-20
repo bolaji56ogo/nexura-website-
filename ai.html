@@ -940,9 +940,7 @@ function addMessage(text, sender) {
     if (sender === "ai") {
 
         try {
-alert("Marked: " + typeof marked +
-      "\nDOMPurify: " + typeof DOMPurify);
-console.log("DOMPurify:", typeof DOMPurify);
+
             const html =
                 marked.parse(text || "");
 
