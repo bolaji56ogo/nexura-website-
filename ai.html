@@ -9,559 +9,363 @@
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+background:#080d19;color:white;
+font-family:Arial,sans-serif;
+height:100dvh;overflow:hidden
 }
 
-body {
-    background: #080d19;
-    color: white;
-    font-family: Arial, sans-serif;
-    height: 100dvh;
-    overflow: hidden;
+button{cursor:pointer;color:white;font-family:inherit}
+.app{display:flex;height:100dvh}
+
+.sidebar{
+width:265px;background:#0c1425;
+border-right:1px solid #202e47;
+padding:18px;display:flex;flex-direction:column;
+flex-shrink:0;overflow-y:auto;z-index:1000;
+transition:left .25s
 }
 
-button {
-    cursor: pointer;
-    color: white;
-    font-family: inherit;
+.logo{
+font-size:26px;font-weight:bold;color:#168cff;
+margin:8px 0 25px;letter-spacing:2px
 }
 
-.app {
-    display: flex;
-    height: 100dvh;
+.side-btn{
+width:100%;border:none;background:transparent;
+color:#d5e0f5;padding:12px;border-radius:9px;
+text-align:left;margin-bottom:4px;font-size:14px
 }
 
-/* SIDEBAR */
+.side-btn:hover,.side-btn.active{background:#1a2942}
 
-.sidebar {
-    width: 265px;
-    background: #0c1425;
-    border-right: 1px solid #202e47;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    overflow-y: auto;
-    transition: left .25s;
-    z-index: 1000;
+.section-title{
+color:#70839f;font-size:11px;letter-spacing:1px;
+margin:20px 10px 10px
 }
 
-.logo {
-    font-size: 26px;
-    font-weight: bold;
-    color: #168cff;
-    margin: 8px 0 25px;
-    letter-spacing: 2px;
+.sidebar-bottom{
+margin-top:auto;border-top:1px solid #25344c;padding-top:12px
 }
 
-.side-btn {
-    width: 100%;
-    border: none;
-    background: transparent;
-    color: #d5e0f5;
-    padding: 12px;
-    border-radius: 9px;
-    text-align: left;
-    margin-bottom: 4px;
-    font-size: 14px;
+.close-sidebar{
+display:none;background:transparent;border:none;font-size:25px
 }
 
-.side-btn:hover,
-.side-btn.active {
-    background: #1a2942;
+.memory-sidebar-row{display:flex;align-items:center;gap:5px}
+.memory-sidebar-row .side-btn{flex:1}
+
+.memory-switch{
+width:43px;height:24px;border:none;border-radius:20px;
+background:#526078;position:relative;flex-shrink:0
 }
 
-.section-title {
-    color: #70839f;
-    font-size: 11px;
-    letter-spacing: 1px;
-    margin: 20px 10px 10px;
+.memory-switch:after{
+content:"";position:absolute;width:18px;height:18px;
+top:3px;left:3px;background:white;border-radius:50%;
+transition:.2s
 }
 
-.sidebar-bottom {
-    margin-top: auto;
-    border-top: 1px solid #25344c;
-    padding-top: 12px;
+.memory-switch.on{background:#168cff}
+.memory-switch.on:after{left:22px}
+
+.memory-status{
+color:#91a3bf;font-size:10px;min-width:24px
 }
 
-.close-sidebar {
-    display: none;
-    background: transparent;
-    border: none;
-    font-size: 25px;
+.main{
+flex:1;min-width:0;display:flex;flex-direction:column
 }
 
-/* MAIN */
-
-.main {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
+.topbar{
+height:62px;border-bottom:1px solid #202e47;
+display:flex;align-items:center;padding:0 18px;
+gap:15px;flex-shrink:0
 }
 
-.topbar {
-    height: 62px;
-    border-bottom: 1px solid #202e47;
-    display: flex;
-    align-items: center;
-    padding: 0 18px;
-    gap: 15px;
-    flex-shrink: 0;
-}
-
-.menu-btn {
-    background: transparent;
-    border: none;
-    font-size: 23px;
-}
-
-.top-title {
-    font-size: 17px;
-    font-weight: bold;
-}
-
-.online {
-    margin-left: auto;
-    color: #36d49a;
-    font-size: 12px;
-}
+.menu-btn{background:transparent;border:none;font-size:23px}
+.top-title{font-size:17px;font-weight:bold}
+.online{margin-left:auto;color:#36d49a;font-size:12px}
 
 /* CHAT */
 
-.chat-area {
-    flex: 1;
-    overflow-y: auto;
-    padding: 25px 16px 30px;
+.chat-area{
+flex:1;overflow-y:auto;padding:25px 16px 30px
 }
 
-.welcome {
-    text-align: center;
-    margin: 17vh auto 30px;
-    max-width: 550px;
+.welcome{
+text-align:center;margin:17vh auto 30px;max-width:550px
 }
 
-.welcome h1 {
-    font-size: 36px;
-    margin-bottom: 14px;
+.welcome h1{font-size:36px;margin-bottom:14px}
+.welcome span{color:#168cff}
+.welcome p{color:#91a3bf;line-height:1.8}
+
+.messages{max-width:820px;margin:auto}
+
+.message{
+padding:15px 17px;margin:16px 0;border-radius:14px;
+line-height:1.75;overflow-wrap:anywhere
 }
 
-.welcome span {
-    color: #168cff;
+.user-message{
+background:#172b49;max-width:85%;
+margin-left:auto;white-space:pre-wrap
 }
 
-.welcome p {
-    color: #91a3bf;
-    line-height: 1.8;
+.ai-message{
+background:#101b2e;border:1px solid #233550;
+max-width:100%;font-size:15px
 }
 
-.messages {
-    max-width: 820px;
-    margin: auto;
+.ai-message h1,.ai-message h2,.ai-message h3,.ai-message h4{
+color:#58aaff;margin:22px 0 12px;line-height:1.4
 }
 
-.message {
-    padding: 15px 17px;
-    margin: 16px 0;
-    border-radius: 14px;
-    line-height: 1.75;
-    overflow-wrap: anywhere;
+.ai-message h1{font-size:25px}
+.ai-message h2{font-size:21px}
+.ai-message h3{font-size:18px}
+.ai-message p{margin:12px 0}
+.ai-message strong{color:white}
+.ai-message ul,.ai-message ol{padding-left:25px;margin:14px 0}
+.ai-message li{margin:8px 0}
+.ai-message blockquote{
+border-left:3px solid #168cff;padding:10px 15px;
+margin:15px 0;background:#172b49
 }
 
-.user-message {
-    background: #172b49;
-    max-width: 85%;
-    margin-left: auto;
-    white-space: pre-wrap;
+.ai-message pre{
+background:#030916;border:1px solid #30415f;
+padding:16px;border-radius:10px;overflow-x:auto;margin:15px 0
 }
 
-.ai-message {
-    background: #101b2e;
-    border: 1px solid #233550;
-    max-width: 100%;
-    font-size: 15px;
+.ai-message code{
+font-family:monospace;background:#1a2942;
+padding:3px 6px;border-radius:5px;color:#75c3ff
 }
 
-.ai-message h1,
-.ai-message h2,
-.ai-message h3,
-.ai-message h4 {
-    color: #58aaff;
-    margin: 22px 0 12px;
-    line-height: 1.4;
+.ai-message pre code{background:transparent}
+.ai-message table{
+border-collapse:collapse;width:100%;margin:15px 0;
+display:block;overflow-x:auto
 }
 
-.ai-message h1 { font-size: 25px; }
-.ai-message h2 { font-size: 21px; }
-.ai-message h3 { font-size: 18px; }
-
-.ai-message p {
-    margin: 12px 0;
+.ai-message th,.ai-message td{
+border:1px solid #30415f;padding:10px;text-align:left
 }
 
-.ai-message strong {
-    color: white;
-}
+.ai-message th{background:#172b49}
+.ai-message a{color:#58aaff;overflow-wrap:anywhere}
+.ai-message hr{border:none;border-top:1px solid #30415f;margin:20px 0}
 
-.ai-message ul,
-.ai-message ol {
-    padding-left: 25px;
-    margin: 14px 0;
-}
-
-.ai-message li {
-    margin: 8px 0;
-}
-
-.ai-message blockquote {
-    border-left: 3px solid #168cff;
-    padding: 10px 15px;
-    margin: 15px 0;
-    background: #172b49;
-}
-
-.ai-message pre {
-    background: #030916;
-    border: 1px solid #30415f;
-    padding: 16px;
-    border-radius: 10px;
-    overflow-x: auto;
-    margin: 15px 0;
-}
-
-.ai-message code {
-    font-family: monospace;
-    background: #1a2942;
-    padding: 3px 6px;
-    border-radius: 5px;
-    color: #75c3ff;
-}
-
-.ai-message pre code {
-    background: transparent;
-}
-
-.ai-message table {
-    border-collapse: collapse;
-    width: 100%;
-    margin: 15px 0;
-    display: block;
-    overflow-x: auto;
-}
-
-.ai-message th,
-.ai-message td {
-    border: 1px solid #30415f;
-    padding: 10px;
-    text-align: left;
-}
-
-.ai-message th {
-    background: #172b49;
-}
-
-.ai-message a {
-    color: #58aaff;
-    overflow-wrap: anywhere;
-}
-
-.ai-message hr {
-    border: none;
-    border-top: 1px solid #30415f;
-    margin: 20px 0;
-}
-
-.typing {
-    color: #8fc6ff;
-    font-size: 13px;
-    animation: pulse 1.3s infinite;
-}
-
-@keyframes pulse {
-    50% { opacity: .4; }
-}
+.typing{color:#8fc6ff;font-size:13px;animation:pulse 1.3s infinite}
+@keyframes pulse{50%{opacity:.4}}
 
 /* INPUT */
 
-.input-container {
-    padding: 12px 16px 10px;
-    background: #080d19;
-    flex-shrink: 0;
+.input-container{
+padding:12px 16px 10px;background:#080d19;flex-shrink:0
 }
 
-.input-box {
-    max-width: 850px;
-    margin: auto;
-    background: #111e33;
-    border: 1px solid #30415f;
-    border-radius: 18px;
-    padding: 10px;
+.input-box{
+max-width:850px;margin:auto;background:#111e33;
+border:1px solid #30415f;border-radius:18px;padding:10px
 }
 
-.input-row {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
+.input-row{display:flex;align-items:flex-end;gap:10px}
+
+#messageInput{
+flex:1;min-width:0;max-height:130px;resize:none;
+border:none;outline:none;background:transparent;
+color:white;font-size:15px;padding:12px 3px;font-family:inherit
 }
 
-#messageInput {
-    flex: 1;
-    min-width: 0;
-    max-height: 130px;
-    resize: none;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: white;
-    font-size: 15px;
-    padding: 12px 3px;
-    font-family: inherit;
+#messageInput::placeholder{color:#8192ad}
+
+.send-btn{
+background:#168cff;border:none;border-radius:12px;
+padding:12px 17px;font-weight:bold;flex-shrink:0
 }
 
-#messageInput::placeholder {
-    color: #8192ad;
-}
-
-.send-btn {
-    background: #168cff;
-    border: none;
-    border-radius: 12px;
-    padding: 12px 17px;
-    font-weight: bold;
-    flex-shrink: 0;
-}
-
-.send-btn:disabled {
-    opacity: .5;
-}
+.send-btn:disabled{opacity:.5}
 
 /* ATTACHMENTS */
 
-.attach-area {
-    position: relative;
-    flex-shrink: 0;
+.attach-area{position:relative;flex-shrink:0}
+
+.plus-btn{
+width:43px;height:43px;border-radius:50%;
+border:1px solid #344968;background:#1a2b45;font-size:27px
 }
 
-.plus-btn {
-    width: 43px;
-    height: 43px;
-    border-radius: 50%;
-    border: 1px solid #344968;
-    background: #1a2b45;
-    font-size: 27px;
+.plus-btn:hover{background:#168cff}
+
+.attach-menu{
+display:none;position:absolute;bottom:53px;left:0;
+width:210px;background:#142139;border:1px solid #344968;
+border-radius:14px;padding:8px;z-index:5000;
+box-shadow:0 10px 35px #000b
 }
 
-.plus-btn:hover {
-    background: #168cff;
+.attach-menu.open{display:block}
+
+.attach-option{
+width:100%;padding:13px 11px;display:flex;gap:11px;
+background:transparent;border:none;border-radius:9px;
+text-align:left;font-size:14px
 }
 
-.attach-menu {
-    display: none;
-    position: absolute;
-    bottom: 53px;
-    left: 0;
-    width: 210px;
-    background: #142139;
-    border: 1px solid #344968;
-    border-radius: 14px;
-    padding: 8px;
-    z-index: 5000;
-    box-shadow: 0 10px 35px #000b;
+.attach-option:hover{background:#263b5b}
+
+.selected-file{display:none;padding:8px 4px 12px}
+.preview-heading{color:#8fc6ff;font-size:12px;margin-bottom:9px}
+.preview-grid{display:flex;gap:10px;overflow-x:auto;padding:3px 2px 8px}
+
+.preview-card{
+position:relative;flex-shrink:0;width:76px;height:76px;
+border-radius:11px;overflow:hidden;border:1px solid #344968;
+background:#080d19
 }
 
-.attach-menu.open {
-    display: block;
+.preview-card img{width:100%;height:100%;object-fit:cover}
+
+.remove-image{
+position:absolute;top:3px;right:3px;width:23px;height:23px;
+border-radius:50%;border:none;background:#d92f45;
+color:white;font-size:16px
 }
 
-.attach-option {
-    width: 100%;
-    padding: 13px 11px;
-    display: flex;
-    gap: 11px;
-    background: transparent;
-    border: none;
-    border-radius: 9px;
-    text-align: left;
-    font-size: 14px;
+.preview-count{color:#8192ad;font-size:11px;margin-top:5px}
+
+.document-preview{
+display:flex;align-items:center;gap:12px;background:#172b49;
+border:1px solid #344968;padding:12px;border-radius:11px
 }
 
-.attach-option:hover {
-    background: #263b5b;
+.document-icon{font-size:27px}
+.document-details{flex:1;min-width:0}
+.document-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere}
+.document-size{color:#91a3bf;font-size:11px;margin-top:4px}
+
+.remove-document{
+border:none;background:#d92f45;border-radius:50%;
+width:27px;height:27px;font-size:17px;flex-shrink:0
 }
 
-/* ATTACHMENT PREVIEWS */
+.note{text-align:center;color:#70839f;font-size:10px;padding-top:8px}
 
-.selected-file {
-    display: none;
-    padding: 8px 4px 12px;
+/* PAGES */
+
+.page-view{
+flex:1;min-height:0;overflow-y:auto;
+padding:25px 18px 40px;background:#080d19
 }
 
-.preview-heading {
-    color: #8fc6ff;
-    font-size: 12px;
-    margin-bottom: 9px;
+.page-view[hidden]{display:none!important}
+
+.page-container{max-width:850px;margin:0 auto}
+
+.page-header{
+display:flex;align-items:center;gap:14px;margin-bottom:25px
 }
 
-.preview-grid {
-    display: flex;
-    gap: 10px;
-    overflow-x: auto;
-    padding: 3px 2px 8px;
+.back-btn{
+background:#172b49;border:1px solid #30415f;
+border-radius:10px;padding:10px 15px;font-size:14px
 }
 
-.preview-card {
-    position: relative;
-    flex-shrink: 0;
-    width: 76px;
-    height: 76px;
-    border-radius: 11px;
-    overflow: hidden;
-    border: 1px solid #344968;
-    background: #080d19;
+.page-heading{font-size:25px}
+
+.page-description{
+color:#91a3bf;line-height:1.6;margin:10px 0 22px
 }
 
-.preview-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.page-card{
+background:#101b2e;border:1px solid #233550;
+border-radius:14px;padding:17px;margin-bottom:13px
 }
 
-.remove-image {
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 23px;
-    height: 23px;
-    border-radius: 50%;
-    border: none;
-    background: #d92f45;
-    color: white;
-    font-size: 16px;
-    line-height: 20px;
+.page-card h3{margin-bottom:8px;font-size:16px}
+.page-card p{color:#91a3bf;font-size:13px;line-height:1.6}
+
+.page-action{
+background:#168cff;border:none;padding:10px 15px;
+border-radius:9px;margin-top:13px;font-weight:bold
 }
 
-.preview-count {
-    color: #8192ad;
-    font-size: 11px;
-    margin-top: 5px;
+.page-action.danger{background:#b82d43}
+
+.page-input{
+width:100%;background:#080d19;border:1px solid #30415f;
+color:white;border-radius:9px;padding:12px;
+font-size:14px;margin-top:10px;outline:none
 }
 
-/* DOCUMENT PREVIEW */
-
-.document-preview {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: #172b49;
-    border: 1px solid #344968;
-    padding: 12px;
-    border-radius: 11px;
-    max-width: 100%;
+.page-list-item{
+background:#142139;border:1px solid #30415f;
+border-radius:11px;padding:14px;margin-top:10px
 }
 
-.document-icon {
-    font-size: 27px;
+.page-list-title{font-weight:bold;overflow-wrap:anywhere}
+.page-list-date{color:#8192ad;font-size:11px;margin-top:6px}
+
+.page-list-actions{
+display:flex;flex-wrap:wrap;gap:8px;margin-top:12px
 }
 
-.document-details {
-    flex: 1;
-    min-width: 0;
+.page-small-btn{
+background:#263b5b;border:none;padding:8px 12px;
+border-radius:8px;font-size:12px
 }
 
-.document-name {
-    font-size: 13px;
-    font-weight: bold;
-    overflow-wrap: anywhere;
+.page-small-btn.delete{background:#8e2638}
+
+.empty-state{
+text-align:center;color:#8192ad;padding:35px 15px;line-height:1.7
 }
 
-.document-size {
-    color: #91a3bf;
-    font-size: 11px;
-    margin-top: 4px;
+.setting-row{
+display:flex;justify-content:space-between;
+align-items:center;gap:12px
 }
 
-.remove-document {
-    border: none;
-    background: #d92f45;
-    border-radius: 50%;
-    width: 27px;
-    height: 27px;
-    font-size: 17px;
-    flex-shrink: 0;
+.setting-row strong{font-size:14px}
+.setting-row small{display:block;color:#91a3bf;margin-top:5px;line-height:1.5}
+
+.toggle-button{
+border:none;border-radius:20px;padding:8px 13px;
+background:#526078;font-size:12px;min-width:55px
 }
 
-.note {
-    text-align: center;
-    color: #70839f;
-    font-size: 10px;
-    padding-top: 8px;
+.toggle-button.enabled{background:#168cff}
+
+@media(max-width:700px){
+.sidebar{
+position:fixed;top:0;bottom:0;left:-280px;width:270px
 }
-
-/* MOBILE */
-
-.overlay {
-    display: none;
+.sidebar.open{left:0}
+.close-sidebar{display:block;align-self:flex-end}
+.overlay{display:none}
+.overlay.open{
+display:block;position:fixed;inset:0;
+background:#0009;z-index:900
 }
-
-@media(max-width:700px) {
-
-    .sidebar {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: -280px;
-        width: 270px;
-    }
-
-    .sidebar.open {
-        left: 0;
-    }
-
-    .close-sidebar {
-        display: block;
-        align-self: flex-end;
-    }
-
-    .overlay.open {
-        display: block;
-        position: fixed;
-        inset: 0;
-        background: #0009;
-        z-index: 900;
-    }
-
-    .welcome {
-        margin-top: 15vh;
-    }
-
-    .welcome h1 {
-        font-size: 29px;
-    }
-
-    .input-container {
-        padding: 10px;
-    }
-
-    .send-btn {
-        padding: 12px;
-    }
-
-    .message {
-        max-width: 100%;
-    }
-
-    .ai-message {
-        font-size: 14px;
-    }
+.welcome{margin-top:15vh}
+.welcome h1{font-size:29px}
+.input-container{padding:10px}
+.send-btn{padding:12px}
+.message{max-width:100%}
+.ai-message{font-size:14px}
+.page-view{padding:20px 13px 35px}
+.page-heading{font-size:21px}
+.page-header{gap:10px}
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
 <aside class="sidebar" id="sidebar">
@@ -573,7 +377,6 @@ button {
 <button class="side-btn" onclick="newChat()">＋ New Chat</button>
 
 <div class="section-title">AI STUDIO</div>
-
 <button class="side-btn" onclick="showFeature('Images')">🖼️ Images</button>
 <button class="side-btn" onclick="showFeature('Image Studio')">🎨 Image Studio</button>
 <button class="side-btn" onclick="showFeature('Video Studio')">🎬 Video Studio</button>
@@ -581,22 +384,28 @@ button {
 <button class="side-btn" onclick="showFeature('Documents')">📄 Documents</button>
 
 <div class="section-title">PRODUCTIVITY</div>
-
 <button class="side-btn" onclick="showFeature('Research')">🔎 Research</button>
 <button class="side-btn" onclick="showFeature('Coding')">💻 Coding</button>
 <button class="side-btn" onclick="showFeature('Writing')">✍️ Writing</button>
 <button class="side-btn" onclick="showFeature('Tools')">🧰 Tools</button>
 
 <div class="section-title">PERSONAL</div>
-
 <button class="side-btn" onclick="showHistory()">🕘 History</button>
 <button class="side-btn" onclick="showLibrary()">📚 Library</button>
+
+<div class="memory-sidebar-row">
 <button class="side-btn" onclick="showMemory()">🧠 Memory</button>
+<button class="memory-switch" id="memorySwitch"
+type="button" onclick="togglePersonalMemory()"
+aria-label="Toggle personal memory"></button>
+<span class="memory-status" id="memoryStatus">ON</span>
+</div>
+
 <button class="side-btn" onclick="showFeature('Projects')">📁 Projects</button>
 <button class="side-btn" onclick="showSettings()">⚙️ Settings</button>
 
 <div class="sidebar-bottom">
-<button class="side-btn">NEXURA AI · v2.3</button>
+<button class="side-btn">NEXURA AI · v2.4</button>
 </div>
 
 </aside>
@@ -611,6 +420,14 @@ button {
 <div class="online">● Online</div>
 </header>
 
+<!-- PAGES -->
+
+<div class="page-view" id="pageView" hidden>
+<div class="page-container" id="pageContent"></div>
+</div>
+
+<!-- CHAT -->
+
 <div class="chat-area" id="chatArea">
 
 <div class="welcome" id="welcome">
@@ -622,1711 +439,1162 @@ What would you like to explore today? ✨
 </div>
 
 <div class="messages" id="messages"></div>
-
 </div>
 
-<div class="input-container">
+<div class="input-container" id="inputContainer">
 
 <div class="input-box">
 
 <div class="selected-file" id="selectedFile">
-
-<div class="preview-heading" id="previewHeading">
-Selected attachments
-</div>
-
+<div class="preview-heading" id="previewHeading">Selected attachments</div>
 <div class="preview-grid" id="previewGrid"></div>
-
 <div class="preview-count" id="previewCount"></div>
-
 <div id="documentPreview" style="display:none"></div>
-
 </div>
 
 <div class="input-row">
 
 <div class="attach-area">
 
-<button class="plus-btn"
-id="plusButton"
-type="button"
-aria-expanded="false"
-onclick="toggleAttachMenu(event)">+</button>
+<button class="plus-btn" id="plusButton" type="button"
+aria-expanded="false" onclick="toggleAttachMenu(event)">+</button>
 
 <div class="attach-menu" id="attachMenu">
 
-<button class="attach-option" onclick="selectFile('fileInput')">
-📎 Upload files
-</button>
-
-<button class="attach-option" onclick="selectFile('imageInput')">
-🖼️ Upload photos
-</button>
-
-<button class="attach-option" onclick="selectFile('cameraInput')">
-📷 Take a picture
-</button>
-
-<button class="attach-option" onclick="selectFile('videoInput')">
-🎥 Upload video
-</button>
-
-<button class="attach-option" onclick="startVoiceInput()">
-🎙️ Voice input
-</button>
+<button class="attach-option" onclick="selectFile('fileInput')">📎 Upload files</button>
+<button class="attach-option" onclick="selectFile('imageInput')">🖼️ Upload photos</button>
+<button class="attach-option" onclick="selectFile('cameraInput')">📷 Take a picture</button>
+<button class="attach-option" onclick="selectFile('videoInput')">🎥 Upload video</button>
+<button class="attach-option" onclick="startVoiceInput()">🎙️ Voice input</button>
 
 </div>
 </div>
 
-<input type="file" id="fileInput" hidden
-accept=".pdf,.txt,.md,.docx">
+<input type="file" id="fileInput" hidden accept=".pdf,.txt,.md,.docx">
+<input type="file" id="imageInput" hidden accept="image/jpeg,image/png,image/webp" multiple>
+<input type="file" id="cameraInput" hidden accept="image/jpeg,image/png,image/webp" capture="environment">
+<input type="file" id="videoInput" hidden accept="video/*">
 
-<input type="file" id="imageInput" hidden
-accept="image/jpeg,image/png,image/webp"
-multiple>
-
-<input type="file" id="cameraInput" hidden
-accept="image/jpeg,image/png,image/webp"
-capture="environment">
-
-<input type="file" id="videoInput" hidden
-accept="video/*">
-
-<textarea id="messageInput" rows="1"
-placeholder="Message NEXURA..."></textarea>
-
-<button class="send-btn" id="sendButton"
-type="button"
-onclick="sendMessage()">↑</button>
+<textarea id="messageInput" rows="1" placeholder="Message NEXURA..."></textarea>
+<button class="send-btn" id="sendButton" type="button" onclick="sendMessage()">↑</button>
 
 </div>
 </div>
 
 <p class="note">NEXURA AI can make mistakes. Check important information.</p>
-
 </div>
+
 </main>
 </div>
 
 <script>
+/* BACKEND */
 
-/* =================================
-   BACKEND CONNECTION
-================================= */
+const API_BASE="https://nexura-ai-api.onrender.com";
+const API_URL=API_BASE+"/api/chat";
+const VISION_URL=API_BASE+"/api/vision";
+const DOCUMENT_URL=API_BASE+"/api/upload";
 
-const API_BASE = "https://nexura-ai-api.onrender.com";
+/* LIMITS */
 
-const API_URL = API_BASE + "/api/chat";
+const MAX_IMAGES=3;
+const MAX_IMAGE_SIZE=100*1024*1024;
+const MAX_COMPRESSED_SIZE=4*1024*1024;
+const MAX_TOTAL_SIZE=12*1024*1024;
+const MAX_DOCUMENT_SIZE=8*1024*1024;
 
-const VISION_URL = API_BASE + "/api/vision";
+const ALLOWED_DOCUMENT_EXTENSIONS=["pdf","txt","md","docx"];
 
-const DOCUMENT_URL = API_BASE + "/api/upload";
+/* STATE */
 
+let conversationHistory=[];
+let conversationId=createConversationId();
+let selectedImages=[];
+let selectedDocument=null;
+let previewUrls=[];
+let isSending=false;
+let currentPage="chat";
 
-/* =================================
-   UPLOAD LIMITS
-================================= */
+let memoryEnabled=localStorage.getItem("nexura_memory_enabled")!=="false";
 
-const MAX_IMAGES = 3;
+/* Preserve the previous conversation-context setting */
+let contextEnabled=localStorage.getItem("nexura_context_enabled")!=="false";
 
-const MAX_IMAGE_SIZE = 100 * 1024 * 1024;
+let conversations=loadSavedConversations();
+let libraryItems=loadLibrary();
+let personalMemories=loadPersonalMemories();
 
-const MAX_COMPRESSED_SIZE = 4 * 1024 * 1024;
+/* ELEMENTS */
 
-const MAX_TOTAL_SIZE = 12 * 1024 * 1024;
+const sidebar=document.getElementById("sidebar");
+const overlay=document.getElementById("overlay");
+const attachMenu=document.getElementById("attachMenu");
+const plusButton=document.getElementById("plusButton");
+const messageInput=document.getElementById("messageInput");
+const messages=document.getElementById("messages");
+const chatArea=document.getElementById("chatArea");
+const sendButton=document.getElementById("sendButton");
+const selectedFileBox=document.getElementById("selectedFile");
+const previewGrid=document.getElementById("previewGrid");
+const previewCount=document.getElementById("previewCount");
+const previewHeading=document.getElementById("previewHeading");
+const documentPreview=document.getElementById("documentPreview");
+const pageView=document.getElementById("pageView");
+const pageContent=document.getElementById("pageContent");
+const inputContainer=document.getElementById("inputContainer");
 
-const MAX_DOCUMENT_SIZE = 8 * 1024 * 1024;
+/* UTILITIES */
 
-const ALLOWED_DOCUMENT_EXTENSIONS = [
-    "pdf",
-    "txt",
-    "md",
-    "docx"
+function createConversationId(){
+if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+return Date.now().toString(36)+Math.random().toString(36).slice(2);
+}
+
+function safeText(value){
+return String(value??"");
+}
+
+function escapeHTML(value){
+return safeText(value).replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+}[char]));
+}
+
+if(typeof marked!=="undefined"){
+marked.setOptions({gfm:true,breaks:true});
+}
+
+/* STORAGE */
+
+function loadSavedConversations(){
+try{return JSON.parse(localStorage.getItem("nexura_conversations")||"[]");}
+catch{return [];}
+}
+
+function loadLibrary(){
+try{return JSON.parse(localStorage.getItem("nexura_library")||"[]");}
+catch{return [];}
+}
+
+function loadPersonalMemories(){
+try{return JSON.parse(localStorage.getItem("nexura_personal_memories")||"[]");}
+catch{return [];}
+}
+
+function saveLibrary(){
+try{
+localStorage.setItem("nexura_library",JSON.stringify(libraryItems));
+}catch(error){console.error(error);}
+}
+
+function saveMemories(){
+try{
+localStorage.setItem("nexura_personal_memories",JSON.stringify(personalMemories));
+}catch(error){
+alert("Your browser storage is full. Please remove some saved memories.");
+}
+}
+
+function saveConversation(){
+if(!conversationHistory.length)return;
+
+const index=conversations.findIndex(item=>item.id===conversationId);
+const first=conversationHistory.find(item=>item.role==="user");
+
+const conversation={
+id:conversationId,
+title:first?safeText(first.content).slice(0,60):"New conversation",
+messages:conversationHistory,
+updated:Date.now()
+};
+
+if(index>=0)conversations[index]=conversation;
+else conversations.unshift(conversation);
+
+conversations=conversations.slice(0,50);
+
+try{
+localStorage.setItem("nexura_conversations",JSON.stringify(conversations));
+}catch(error){console.error("Conversation storage failed",error);}
+}
+
+/* NAVIGATION */
+
+function toggleSidebar(){
+sidebar.classList.toggle("open");
+overlay.classList.toggle("open");
+}
+
+function closeSidebar(){
+sidebar.classList.remove("open");
+overlay.classList.remove("open");
+}
+
+function showPage(name){
+currentPage=name;
+pageView.hidden=false;
+chatArea.style.display="none";
+inputContainer.style.display="none";
+closeSidebar();
+}
+
+function returnToChat(){
+currentPage="chat";
+pageView.hidden=true;
+chatArea.style.display="block";
+inputContainer.style.display="block";
+pageContent.innerHTML="";
+}
+
+function pageHeader(title){
+return `
+<div class="page-header">
+<button class="back-btn" onclick="returnToChat()">← Chat</button>
+<h1 class="page-heading">${escapeHTML(title)}</h1>
+</div>`;
+}
+
+/* ATTACHMENTS */
+
+function toggleAttachMenu(event){
+event.stopPropagation();
+const open=attachMenu.classList.toggle("open");
+plusButton.setAttribute("aria-expanded",open);
+}
+
+function closeAttachMenu(){
+attachMenu.classList.remove("open");
+plusButton.setAttribute("aria-expanded","false");
+}
+
+document.addEventListener("click",event=>{
+if(!event.target.closest(".attach-area"))closeAttachMenu();
+});
+
+function selectFile(id){
+closeAttachMenu();
+document.getElementById(id).click();
+}
+
+/* IMAGE COMPRESSION */
+
+function canvasToBlob(canvas,quality){
+return new Promise((resolve,reject)=>{
+canvas.toBlob(blob=>{
+if(!blob)reject(new Error("Picture compression failed."));
+else resolve(blob);
+},"image/jpeg",quality);
+});
+}
+
+async function compressImage(file){
+if(file.size>MAX_IMAGE_SIZE)throw new Error("Original picture exceeds 100 MB.");
+
+let bitmap;
+try{bitmap=await createImageBitmap(file);}
+catch{throw new Error("Your phone could not open this picture.");}
+
+try{
+const dimensions=[2048,1600,1280,960];
+const qualities=[0.82,0.72,0.62,0.52];
+
+for(const maxDimension of dimensions){
+const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
+const width=Math.max(1,Math.round(bitmap.width*scale));
+const height=Math.max(1,Math.round(bitmap.height*scale));
+
+const canvas=document.createElement("canvas");
+canvas.width=width;
+canvas.height=height;
+
+const context=canvas.getContext("2d");
+if(!context)throw new Error("Picture preparation failed.");
+
+context.fillStyle="#ffffff";
+context.fillRect(0,0,width,height);
+context.drawImage(bitmap,0,0,width,height);
+
+for(const quality of qualities){
+const blob=await canvasToBlob(canvas,quality);
+if(blob.size<=MAX_COMPRESSED_SIZE){
+return new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{
+type:"image/jpeg",lastModified:Date.now()
+});
+}
+}
+}
+throw new Error("Could not compress this picture enough. Try a smaller picture.");
+}finally{
+if(bitmap&&bitmap.close)bitmap.close();
+}
+}
+
+/* IMAGE SELECTION */
+
+async function handleImageSelection(event){
+const files=Array.from(event.target.files||[]);
+if(!files.length)return;
+
+if(selectedDocument){
+alert("Remove your selected document before adding images.");
+event.target.value="";
+return;
+}
+
+const remaining=MAX_IMAGES-selectedImages.length;
+if(remaining<=0){
+alert("Maximum of 3 images per message.");
+event.target.value="";
+return;
+}
+
+for(const file of files.slice(0,remaining)){
+if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+alert(file.name+" is not a supported image.");
+continue;
+}
+
+previewHeading.textContent="Preparing pictures...";
+selectedFileBox.style.display="block";
+
+try{
+const compressed=await compressImage(file);
+const total=selectedImages.reduce((sum,item)=>sum+item.size,0);
+
+if(total+compressed.size>MAX_TOTAL_SIZE){
+alert("Combined image size limit reached.");
+continue;
+}
+
+selectedImages.push(compressed);
+renderImagePreviews();
+}catch(error){
+alert("Could not prepare "+file.name+": "+error.message);
+}
+}
+
+event.target.value="";
+}
+
+/* IMAGE PREVIEWS */
+
+function renderImagePreviews(){
+previewGrid.innerHTML="";
+previewUrls.forEach(url=>URL.revokeObjectURL(url));
+previewUrls=[];
+
+documentPreview.style.display="none";
+documentPreview.innerHTML="";
+
+if(!selectedImages.length&&!selectedDocument){
+selectedFileBox.style.display="none";
+previewCount.textContent="";
+return;
+}
+
+selectedFileBox.style.display="block";
+previewHeading.textContent="Selected images";
+
+selectedImages.forEach((file,index)=>{
+const card=document.createElement("div");
+card.className="preview-card";
+
+const image=document.createElement("img");
+const url=URL.createObjectURL(file);
+previewUrls.push(url);
+image.src=url;
+image.alt=file.name;
+
+const remove=document.createElement("button");
+remove.className="remove-image";
+remove.type="button";
+remove.textContent="×";
+remove.onclick=()=>{
+selectedImages.splice(index,1);
+renderImagePreviews();
+};
+
+card.appendChild(image);
+card.appendChild(remove);
+previewGrid.appendChild(card);
+});
+
+const total=selectedImages.reduce((sum,file)=>sum+file.size,0);
+previewCount.textContent=selectedImages.length+" of 3 images · "+(total/1048576).toFixed(2)+" MB";
+}
+
+/* DOCUMENTS */
+
+function handleDocumentSelection(event){
+const file=event.target.files&&event.target.files[0];
+if(!file)return;
+
+if(selectedImages.length){
+alert("Remove selected images before adding a document.");
+event.target.value="";
+return;
+}
+
+const extension=file.name.split(".").pop().toLowerCase();
+
+if(!ALLOWED_DOCUMENT_EXTENSIONS.includes(extension)){
+alert("Supported formats: PDF, TXT, MD and DOCX.");
+event.target.value="";
+return;
+}
+
+if(file.size>MAX_DOCUMENT_SIZE||file.size===0){
+alert("Document must be smaller than 8 MB and not empty.");
+event.target.value="";
+return;
+}
+
+selectedDocument=file;
+renderDocumentPreview();
+event.target.value="";
+}
+
+function renderDocumentPreview(){
+previewGrid.innerHTML="";
+previewCount.textContent="";
+previewHeading.textContent="Selected document";
+selectedFileBox.style.display="block";
+documentPreview.style.display="block";
+documentPreview.innerHTML="";
+
+if(!selectedDocument){
+renderImagePreviews();
+return;
+}
+
+const container=document.createElement("div");
+container.className="document-preview";
+
+const icon=document.createElement("div");
+icon.className="document-icon";
+icon.textContent="📄";
+
+const details=document.createElement("div");
+details.className="document-details";
+
+const name=document.createElement("div");
+name.className="document-name";
+name.textContent=selectedDocument.name;
+
+const size=document.createElement("div");
+size.className="document-size";
+size.textContent=(selectedDocument.size/1048576).toFixed(2)+" MB · Ready";
+
+const remove=document.createElement("button");
+remove.className="remove-document";
+remove.textContent="×";
+remove.onclick=removeSelectedDocument;
+
+details.appendChild(name);
+details.appendChild(size);
+container.appendChild(icon);
+container.appendChild(details);
+container.appendChild(remove);
+documentPreview.appendChild(container);
+}
+
+function removeSelectedDocument(){
+selectedDocument=null;
+document.getElementById("fileInput").value="";
+renderImagePreviews();
+}
+
+function removeSelectedImages(){
+selectedImages=[];
+renderImagePreviews();
+document.getElementById("imageInput").value="";
+document.getElementById("cameraInput").value="";
+}
+
+document.getElementById("imageInput").addEventListener("change",handleImageSelection);
+document.getElementById("cameraInput").addEventListener("change",handleImageSelection);
+document.getElementById("fileInput").addEventListener("change",handleDocumentSelection);
+
+document.getElementById("videoInput").addEventListener("change",event=>{
+if(event.target.files.length)alert("Video understanding is not connected yet.");
+event.target.value="";
+});
+
+/* LIBRARY STORAGE */
+
+function addToLibrary(file){
+libraryItems.unshift({
+name:file.name,
+type:file.type,
+size:file.size,
+date:Date.now()
+});
+libraryItems=libraryItems.slice(0,30);
+saveLibrary();
+}
+
+/* MESSAGE DISPLAY */
+
+function addMessage(text,sender){
+const message=document.createElement("div");
+message.className=sender==="user"?"message user-message":"message ai-message";
+
+if(sender==="ai"&&typeof marked!=="undefined"&&typeof DOMPurify!=="undefined"){
+try{message.innerHTML=DOMPurify.sanitize(marked.parse(text||""));}
+catch{message.textContent=text;}
+}else{
+message.textContent=text;
+}
+
+messages.appendChild(message);
+document.getElementById("welcome").style.display="none";
+scrollToBottom();
+return message;
+}
+
+function scrollToBottom(){
+chatArea.scrollTop=chatArea.scrollHeight;
+}
+
+function showLoading(imageCount,documentName){
+const loading=document.createElement("div");
+loading.className="message ai-message typing";
+
+loading.textContent=documentName
+?"📄 NEXURA is analysing "+documentName+"..."
+:imageCount
+?"🖼️ NEXURA is analysing "+imageCount+" image(s)..."
+:"🧠 NEXURA is thinking...";
+
+messages.appendChild(loading);
+scrollToBottom();
+return loading;
+}
+
+/* PERSONAL MEMORY CONTEXT */
+
+function getMemoryContext(){
+if(!memoryEnabled||!personalMemories.length)return "";
+
+return personalMemories
+.slice(0,30)
+.map(item=>safeText(item.text).slice(0,500))
+.join("\n");
+}
+
+/* SEND MESSAGE */
+
+async function sendMessage(){
+if(isSending)return;
+
+const text=messageInput.value.trim();
+const images=[...selectedImages];
+const documentFile=selectedDocument;
+
+if(!text&&!images.length&&!documentFile)return;
+
+let userText=text;
+
+if(documentFile){
+userText="📄 Document attached: "+documentFile.name+
+(text?"\n"+text:"\nPlease analyse this document.");
+}else if(images.length){
+userText="🖼️ "+images.length+" image(s) attached."+
+(text?"\n"+text:"");
+}
+
+addMessage(userText,"user");
+
+let historyMessage=text;
+
+if(documentFile&&!historyMessage)
+historyMessage="Please analyse the attached document: "+documentFile.name;
+
+if(images.length&&!historyMessage)
+historyMessage="Please analyse the attached images.";
+
+conversationHistory.push({role:"user",content:historyMessage});
+
+messageInput.value="";
+messageInput.style.height="auto";
+
+const loading=showLoading(images.length,documentFile?documentFile.name:null);
+
+isSending=true;
+sendButton.disabled=true;
+
+try{
+let response;
+
+if(documentFile){
+const formData=new FormData();
+formData.append("file",documentFile);
+formData.append("question",text||"Please provide a clear and detailed analysis of this document.");
+response=await fetch(DOCUMENT_URL,{method:"POST",body:formData});
+
+}else if(images.length){
+const formData=new FormData();
+images.forEach(file=>formData.append("file",file));
+formData.append("question",text||"Please analyse all the uploaded images.");
+response=await fetch(VISION_URL,{method:"POST",body:formData});
+
+}else{
+let history=contextEnabled?conversationHistory.slice(-20):conversationHistory.slice(-1);
+
+/* Add user-approved personal memories to the AI context */
+const memoryContext=getMemoryContext();
+
+if(memoryContext){
+history=[
+{
+role:"assistant",
+content:"User-approved personal information to remember and use when relevant:\n"+memoryContext
+},
+...history
 ];
-
-
-/* =================================
-   APPLICATION STATE
-================================= */
-
-let conversationHistory = [];
-
-let conversationId = createConversationId();
-
-let selectedImages = [];
-
-let selectedDocument = null;
-
-let previewUrls = [];
-
-let isSending = false;
-
-let memoryEnabled =
-    localStorage.getItem("nexura_memory_enabled") !== "false";
-
-let conversations = loadSavedConversations();
-
-let libraryItems = loadLibrary();
-
-
-/* =================================
-   ELEMENTS
-================================= */
-
-const sidebar = document.getElementById("sidebar");
-
-const overlay = document.getElementById("overlay");
-
-const attachMenu = document.getElementById("attachMenu");
-
-const plusButton = document.getElementById("plusButton");
-
-const messageInput = document.getElementById("messageInput");
-
-const messages = document.getElementById("messages");
-
-const chatArea = document.getElementById("chatArea");
-
-const sendButton = document.getElementById("sendButton");
-
-const selectedFileBox = document.getElementById("selectedFile");
-
-const previewGrid = document.getElementById("previewGrid");
-
-const previewCount = document.getElementById("previewCount");
-
-const previewHeading =
-    document.getElementById("previewHeading");
-
-const documentPreview =
-    document.getElementById("documentPreview");
-
-
-/* =================================
-   CONVERSATION ID
-================================= */
-
-function createConversationId() {
-
-    if (window.crypto && crypto.randomUUID) {
-        return crypto.randomUUID();
-    }
-
-    return Date.now().toString(36) +
-        Math.random().toString(36).slice(2);
 }
 
-
-/* =================================
-   MARKDOWN
-================================= */
-
-if (typeof marked !== "undefined") {
-
-    marked.setOptions({
-        gfm: true,
-        breaks: true
-    });
-
+response=await fetch(API_URL,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({messages:history})
+});
 }
 
+let data;
+try{data=await response.json();}
+catch{throw new Error("Invalid server response.");}
 
-/* =================================
-   STORAGE
-================================= */
+if(!response.ok)throw new Error(data.error||"AI service error.");
 
-function loadSavedConversations() {
+const reply=data.reply||"I couldn't generate a response.";
 
-    try {
+loading.remove();
+addMessage(reply,"ai");
 
-        return JSON.parse(
-            localStorage.getItem("nexura_conversations") || "[]"
-        );
+conversationHistory.push({role:"assistant",content:reply});
+saveConversation();
 
-    } catch {
+images.forEach(addToLibrary);
 
-        return [];
-
-    }
-
+if(documentFile){
+addToLibrary(documentFile);
+removeSelectedDocument();
 }
 
+if(images.length)removeSelectedImages();
 
-function loadLibrary() {
-
-    try {
-
-        return JSON.parse(
-            localStorage.getItem("nexura_library") || "[]"
-        );
-
-    } catch {
-
-        return [];
-
-    }
-
+}catch(error){
+loading.textContent="⚠️ NEXURA couldn't complete your request: "+error.message;
+console.error("NEXURA ERROR:",error);
+}finally{
+isSending=false;
+sendButton.disabled=false;
+messageInput.focus();
+}
 }
 
+/* ENTER TO SEND */
 
-function saveLibrary() {
-
-    try {
-
-        localStorage.setItem(
-            "nexura_library",
-            JSON.stringify(libraryItems)
-        );
-
-    } catch (error) {
-
-        console.error("Library storage failed:", error);
-
-    }
-
+messageInput.addEventListener("keydown",event=>{
+if(event.key==="Enter"&&!event.shiftKey){
+event.preventDefault();
+sendMessage();
 }
-
-
-function saveConversation() {
-
-    if (!conversationHistory.length) return;
-
-    const existingIndex = conversations.findIndex(
-        item => item.id === conversationId
-    );
-
-    const firstMessage = conversationHistory.find(
-        item => item.role === "user"
-    );
-
-    const conversation = {
-
-        id: conversationId,
-
-        title: firstMessage
-            ? firstMessage.content.slice(0, 40)
-            : "New conversation",
-
-        messages: conversationHistory,
-
-        updated: Date.now()
-
-    };
-
-    if (existingIndex >= 0) {
-
-        conversations[existingIndex] = conversation;
-
-    } else {
-
-        conversations.unshift(conversation);
-
-    }
-
-    conversations = conversations.slice(0, 50);
-
-    try {
-
-        localStorage.setItem(
-            "nexura_conversations",
-            JSON.stringify(conversations)
-        );
-
-    } catch (error) {
-
-        console.error("Conversation storage failed:", error);
-
-    }
-
-}
-
-
-/* =================================
-   SIDEBAR
-================================= */
-
-function toggleSidebar() {
-
-    sidebar.classList.toggle("open");
-
-    overlay.classList.toggle("open");
-
-}
-
-
-function closeSidebar() {
-
-    sidebar.classList.remove("open");
-
-    overlay.classList.remove("open");
-
-}
-
-
-/* =================================
-   ATTACHMENT MENU
-================================= */
-
-function toggleAttachMenu(event) {
-
-    event.stopPropagation();
-
-    const open = attachMenu.classList.toggle("open");
-
-    plusButton.setAttribute("aria-expanded", open);
-
-}
-
-
-function closeAttachMenu() {
-
-    attachMenu.classList.remove("open");
-
-    plusButton.setAttribute("aria-expanded", "false");
-
-}
-
-
-document.addEventListener("click", event => {
-
-    if (!event.target.closest(".attach-area")) {
-        closeAttachMenu();
-    }
-
 });
 
-
-function selectFile(id) {
-
-    closeAttachMenu();
-
-    document.getElementById(id).click();
-
-}
-
-
-/* =================================
-   IMAGE COMPRESSION
-================================= */
-
-function canvasToBlob(canvas, quality) {
-
-    return new Promise((resolve, reject) => {
-
-        canvas.toBlob(blob => {
-
-            if (!blob) {
-
-                reject(new Error("Picture compression failed."));
-
-                return;
-
-            }
-
-            resolve(blob);
-
-        }, "image/jpeg", quality);
-
-    });
-
-}
-
-
-async function compressImage(file) {
-
-    if (file.size > MAX_IMAGE_SIZE) {
-
-        throw new Error(
-            "Original picture exceeds the 100 MB limit."
-        );
-
-    }
-
-    let bitmap;
-
-    try {
-
-        bitmap = await createImageBitmap(file);
-
-    } catch {
-
-        throw new Error(
-            "Your phone could not open this picture. Try another image."
-        );
-
-    }
-
-    try {
-
-        const originalWidth = bitmap.width;
-
-        const originalHeight = bitmap.height;
-
-        const dimensions = [2048, 1600, 1280, 960];
-
-        const qualities = [0.82, 0.72, 0.62, 0.52];
-
-        for (const maxDimension of dimensions) {
-
-            const scale = Math.min(
-                1,
-                maxDimension / Math.max(
-                    originalWidth,
-                    originalHeight
-                )
-            );
-
-            const width = Math.max(
-                1,
-                Math.round(originalWidth * scale)
-            );
-
-            const height = Math.max(
-                1,
-                Math.round(originalHeight * scale)
-            );
-
-            const canvas = document.createElement("canvas");
-
-            canvas.width = width;
-
-            canvas.height = height;
-
-            const context = canvas.getContext("2d");
-
-            if (!context) {
-
-                throw new Error(
-                    "Your browser could not prepare the picture."
-                );
-
-            }
-
-            context.fillStyle = "#ffffff";
-
-            context.fillRect(0, 0, width, height);
-
-            context.drawImage(
-                bitmap,
-                0,
-                0,
-                width,
-                height
-            );
-
-            for (const quality of qualities) {
-
-                const blob = await canvasToBlob(
-                    canvas,
-                    quality
-                );
-
-                if (blob.size <= MAX_COMPRESSED_SIZE) {
-
-                    const originalName =
-                        file.name.replace(/\.[^.]+$/, "");
-
-                    return new File(
-                        [blob],
-                        originalName + ".jpg",
-                        {
-                            type: "image/jpeg",
-                            lastModified: Date.now()
-                        }
-                    );
-
-                }
-
-            }
-
-        }
-
-        throw new Error(
-            "This picture could not be compressed enough. " +
-            "Please try a smaller picture."
-        );
-
-    } finally {
-
-        if (bitmap && bitmap.close) {
-            bitmap.close();
-        }
-
-    }
-
-}
-
-
-/* =================================
-   IMAGE SELECTION
-================================= */
-
-async function handleImageSelection(event) {
-
-    const files = Array.from(event.target.files || []);
-
-    if (!files.length) return;
-
-    if (selectedDocument) {
-
-        alert(
-            "Please remove your selected document before adding images."
-        );
-
-        event.target.value = "";
-
-        return;
-
-    }
-
-    const remaining = MAX_IMAGES - selectedImages.length;
-
-    if (remaining <= 0) {
-
-        alert(
-            "You can attach a maximum of 3 images per message."
-        );
-
-        event.target.value = "";
-
-        return;
-
-    }
-
-    const acceptedFiles = files.slice(0, remaining);
-
-    if (files.length > remaining) {
-
-        alert(
-            "NEXURA supports a maximum of 3 images. " +
-            "Only " + remaining + " more can be added."
-        );
-
-    }
-
-    for (const file of acceptedFiles) {
-
-        if (![
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ].includes(file.type)) {
-
-            alert(file.name + " is not a supported image.");
-
-            continue;
-
-        }
-
-        if (file.size > MAX_IMAGE_SIZE) {
-
-            alert(
-                file.name +
-                " exceeds the original 100 MB upload limit."
-            );
-
-            continue;
-
-        }
-
-        previewHeading.textContent =
-            "Preparing and compressing pictures...";
-
-        selectedFileBox.style.display = "block";
-
-        previewCount.textContent =
-            "Please wait while NEXURA prepares your picture.";
-
-        try {
-
-            const compressed = await compressImage(file);
-
-            const updatedTotal = selectedImages.reduce(
-                (total, image) => total + image.size,
-                0
-            );
-
-            if (
-                updatedTotal + compressed.size >
-                MAX_TOTAL_SIZE
-            ) {
-
-                alert(
-                    "The combined image limit has been reached. " +
-                    "Remove an image before adding another."
-                );
-
-                continue;
-
-            }
-
-            selectedImages.push(compressed);
-
-            renderImagePreviews();
-
-        } catch (error) {
-
-            alert(
-                "Could not prepare " +
-                file.name + ": " + error.message
-            );
-
-        }
-
-    }
-
-    event.target.value = "";
-
-    if (!selectedImages.length) {
-
-        previewHeading.textContent = "Selected attachments";
-
-    }
-
-}
-
-
-/* =================================
-   IMAGE PREVIEWS
-================================= */
-
-function renderImagePreviews() {
-
-    previewGrid.innerHTML = "";
-
-    previewUrls.forEach(url => URL.revokeObjectURL(url));
-
-    previewUrls = [];
-
-    documentPreview.style.display = "none";
-
-    documentPreview.innerHTML = "";
-
-    if (!selectedImages.length && !selectedDocument) {
-
-        selectedFileBox.style.display = "none";
-
-        previewCount.textContent = "";
-
-        previewHeading.textContent = "Selected attachments";
-
-        return;
-
-    }
-
-    selectedFileBox.style.display = "block";
-
-    previewHeading.textContent = "Selected images";
-
-    selectedImages.forEach((file, index) => {
-
-        const card = document.createElement("div");
-
-        card.className = "preview-card";
-
-        const image = document.createElement("img");
-
-        const imageUrl = URL.createObjectURL(file);
-
-        previewUrls.push(imageUrl);
-
-        image.src = imageUrl;
-
-        image.alt = file.name;
-
-        const remove = document.createElement("button");
-
-        remove.className = "remove-image";
-
-        remove.type = "button";
-
-        remove.textContent = "×";
-
-        remove.title = "Remove image";
-
-        remove.onclick = () => {
-
-            selectedImages.splice(index, 1);
-
-            renderImagePreviews();
-
-        };
-
-        card.appendChild(image);
-
-        card.appendChild(remove);
-
-        previewGrid.appendChild(card);
-
-    });
-
-    const totalSize = selectedImages.reduce(
-        (total, file) => total + file.size,
-        0
-    );
-
-    previewCount.textContent =
-        selectedImages.length + " of " +
-        MAX_IMAGES + " images selected · " +
-        (totalSize / (1024 * 1024)).toFixed(2) +
-        " MB after compression";
-
-}
-
-
-/* =================================
-   DOCUMENT SELECTION
-================================= */
-
-function handleDocumentSelection(event) {
-
-    const file = event.target.files &&
-        event.target.files[0];
-
-    if (!file) return;
-
-    if (selectedImages.length) {
-
-        alert(
-            "Please remove your selected images before adding a document."
-        );
-
-        event.target.value = "";
-
-        return;
-
-    }
-
-    const extension = file.name
-        .split(".")
-        .pop()
-        .toLowerCase();
-
-    if (!ALLOWED_DOCUMENT_EXTENSIONS.includes(extension)) {
-
-        alert(
-            "Unsupported document format.\n\n" +
-            "NEXURA currently supports PDF, TXT, MD and DOCX."
-        );
-
-        event.target.value = "";
-
-        return;
-
-    }
-
-    if (file.size > MAX_DOCUMENT_SIZE) {
-
-        alert(
-            "This document is larger than 8 MB.\n\n" +
-            "Please choose a smaller document."
-        );
-
-        event.target.value = "";
-
-        return;
-
-    }
-
-    if (file.size === 0) {
-
-        alert("This document appears to be empty.");
-
-        event.target.value = "";
-
-        return;
-
-    }
-
-    selectedDocument = file;
-
-    renderDocumentPreview();
-
-    event.target.value = "";
-
-}
-
-
-function renderDocumentPreview() {
-
-    previewGrid.innerHTML = "";
-
-    previewCount.textContent = "";
-
-    previewHeading.textContent = "Selected document";
-
-    selectedFileBox.style.display = "block";
-
-    documentPreview.style.display = "block";
-
-    documentPreview.innerHTML = "";
-
-    if (!selectedDocument) {
-
-        documentPreview.style.display = "none";
-
-        renderImagePreviews();
-
-        return;
-
-    }
-
-    const container = document.createElement("div");
-
-    container.className = "document-preview";
-
-    const icon = document.createElement("div");
-
-    icon.className = "document-icon";
-
-    icon.textContent = "📄";
-
-    const details = document.createElement("div");
-
-    details.className = "document-details";
-
-    const name = document.createElement("div");
-
-    name.className = "document-name";
-
-    name.textContent = selectedDocument.name;
-
-    const size = document.createElement("div");
-
-    size.className = "document-size";
-
-    size.textContent =
-        (selectedDocument.size / (1024 * 1024)).toFixed(2) +
-        " MB · Ready for analysis";
-
-    const remove = document.createElement("button");
-
-    remove.className = "remove-document";
-
-    remove.type = "button";
-
-    remove.textContent = "×";
-
-    remove.title = "Remove document";
-
-    remove.onclick = removeSelectedDocument;
-
-    details.appendChild(name);
-
-    details.appendChild(size);
-
-    container.appendChild(icon);
-
-    container.appendChild(details);
-
-    container.appendChild(remove);
-
-    documentPreview.appendChild(container);
-
-}
-
-
-function removeSelectedDocument() {
-
-    selectedDocument = null;
-
-    document.getElementById("fileInput").value = "";
-
-    renderImagePreviews();
-
-}
-
-
-/* =================================
-   FILE INPUTS
-================================= */
-
-document.getElementById("imageInput")
-    .addEventListener("change", handleImageSelection);
-
-document.getElementById("cameraInput")
-    .addEventListener("change", handleImageSelection);
-
-document.getElementById("fileInput")
-    .addEventListener("change", handleDocumentSelection);
-
-
-document.getElementById("videoInput")
-    .addEventListener("change", event => {
-
-        if (event.target.files.length) {
-
-            alert(
-                "Video understanding is not connected yet."
-            );
-
-        }
-
-        event.target.value = "";
-
-    });
-
-
-/* =================================
-   REMOVE SELECTED IMAGES
-================================= */
-
-function removeSelectedImages() {
-
-    selectedImages = [];
-
-    renderImagePreviews();
-
-    document.getElementById("imageInput").value = "";
-
-    document.getElementById("cameraInput").value = "";
-
-}
-
-
-/* =================================
-   LIBRARY
-================================= */
-
-function addToLibrary(file) {
-
-    libraryItems.unshift({
-
-        name: file.name,
-
-        type: file.type,
-
-        size: file.size,
-
-        date: Date.now()
-
-    });
-
-    libraryItems = libraryItems.slice(0, 30);
-
-    saveLibrary();
-
-}
-
-
-/* =================================
-   MESSAGE DISPLAY
-================================= */
-
-function addMessage(text, sender) {
-
-    const message = document.createElement("div");
-
-    message.className = sender === "user"
-        ? "message user-message"
-        : "message ai-message";
-
-    if (sender === "ai") {
-
-        if (
-            typeof marked !== "undefined" &&
-            typeof DOMPurify !== "undefined"
-        ) {
-
-            try {
-
-                message.innerHTML = DOMPurify.sanitize(
-                    marked.parse(text || "")
-                );
-
-            } catch {
-
-                message.textContent = text;
-
-            }
-
-        } else {
-
-            message.textContent = text;
-
-        }
-
-    } else {
-
-        message.textContent = text;
-
-    }
-
-    messages.appendChild(message);
-
-    document.getElementById("welcome").style.display = "none";
-
-    scrollToBottom();
-
-    return message;
-
-}
-
-
-function scrollToBottom() {
-
-    chatArea.scrollTop = chatArea.scrollHeight;
-
-}
-
-
-/* =================================
-   LOADING
-================================= */
-
-function showLoading(imageCount, documentName) {
-
-    const loading = document.createElement("div");
-
-    loading.className = "message ai-message typing";
-
-    if (documentName) {
-
-        loading.textContent =
-            "📄 NEXURA is analysing " +
-            documentName + "...";
-
-    } else if (imageCount) {
-
-        loading.textContent =
-            "🖼️ NEXURA is analysing " +
-            imageCount + " compressed image(s)...";
-
-    } else {
-
-        loading.textContent = "🧠 NEXURA is thinking...";
-
-    }
-
-    messages.appendChild(loading);
-
-    scrollToBottom();
-
-    return loading;
-
-}
-
-
-/* =================================
-   SEND MESSAGE
-================================= */
-
-async function sendMessage() {
-
-    if (isSending) return;
-
-    const text = messageInput.value.trim();
-
-    const images = [...selectedImages];
-
-    const documentFile = selectedDocument;
-
-    if (!text && !images.length && !documentFile) return;
-
-    let userText;
-
-    if (documentFile) {
-
-        userText =
-            "📄 Document attached: " +
-            documentFile.name +
-            (text ? "\n" + text : "\nPlease analyse this document.");
-
-    } else if (images.length) {
-
-        userText =
-            "🖼️ " + images.length +
-            " image(s) attached." +
-            (text ? "\n" + text : "");
-
-    } else {
-
-        userText = text;
-
-    }
-
-    addMessage(userText, "user");
-
-    let historyMessage = text;
-
-    if (documentFile && !historyMessage) {
-
-        historyMessage =
-            "Please analyse the attached document: " +
-            documentFile.name;
-
-    }
-
-    if (images.length && !historyMessage) {
-
-        historyMessage = "Please analyse the attached images.";
-
-    }
-
-    conversationHistory.push({
-
-        role: "user",
-
-        content: historyMessage
-
-    });
-
-    messageInput.value = "";
-
-    messageInput.style.height = "auto";
-
-    const loading = showLoading(
-        images.length,
-        documentFile ? documentFile.name : null
-    );
-
-    isSending = true;
-
-    sendButton.disabled = true;
-
-    try {
-
-        let response;
-
-        /* DOCUMENT ANALYSIS */
-
-        if (documentFile) {
-
-            const formData = new FormData();
-
-            formData.append("file", documentFile);
-
-            formData.append(
-                "question",
-                text || "Please provide a clear and detailed analysis of this document."
-            );
-
-            response = await fetch(DOCUMENT_URL, {
-
-                method: "POST",
-
-                body: formData
-
-            });
-
-        }
-
-        /* IMAGE ANALYSIS */
-
-        else if (images.length) {
-
-            const formData = new FormData();
-
-            images.forEach(file => {
-
-                formData.append("file", file);
-
-            });
-
-            formData.append(
-                "question",
-                text || "Please analyse all the uploaded images."
-            );
-
-            response = await fetch(VISION_URL, {
-
-                method: "POST",
-
-                body: formData
-
-            });
-
-        }
-
-        /* NORMAL CHAT */
-
-        else {
-
-            const history = memoryEnabled
-
-                ? conversationHistory.slice(-20)
-
-                : conversationHistory.slice(-1);
-
-            response = await fetch(API_URL, {
-
-                method: "POST",
-
-                headers: {
-
-                    "Content-Type": "application/json"
-
-                },
-
-                body: JSON.stringify({
-
-                    messages: history
-
-                })
-
-            });
-
-        }
-
-        let data;
-
-        try {
-
-            data = await response.json();
-
-        } catch {
-
-            throw new Error("Invalid server response.");
-
-        }
-
-        if (!response.ok) {
-
-            throw new Error(
-                data.error || "AI service error."
-            );
-
-        }
-
-        const reply = data.reply ||
-            "I couldn't generate a response.";
-
-        loading.remove();
-
-        addMessage(reply, "ai");
-
-        conversationHistory.push({
-
-            role: "assistant",
-
-            content: reply
-
-        });
-
-        saveConversation();
-
-        /* SAVE SUCCESSFULLY ANALYSED ATTACHMENTS */
-
-        images.forEach(file => {
-
-            addToLibrary(file);
-
-        });
-
-        if (documentFile) {
-
-            addToLibrary(documentFile);
-
-            removeSelectedDocument();
-
-        }
-
-        if (images.length) {
-
-            removeSelectedImages();
-
-        }
-
-    } catch (error) {
-
-        loading.textContent =
-            "⚠️ NEXURA couldn't complete your request: " +
-            error.message;
-
-        console.error("NEXURA ERROR:", error);
-
-    } finally {
-
-        isSending = false;
-
-        sendButton.disabled = false;
-
-        messageInput.focus();
-
-    }
-
-}
-
-
-/* =================================
-   ENTER TO SEND
-================================= */
-
-messageInput.addEventListener("keydown", event => {
-
-    if (event.key === "Enter" && !event.shiftKey) {
-
-        event.preventDefault();
-
-        sendMessage();
-
-    }
-
+messageInput.addEventListener("input",function(){
+this.style.height="auto";
+this.style.height=Math.min(this.scrollHeight,130)+"px";
 });
 
+/* NEW CHAT */
 
-/* =================================
-   AUTO RESIZE
-================================= */
+function newChat(){
+if(isSending)return;
 
-messageInput.addEventListener("input", function() {
+saveConversation();
 
-    this.style.height = "auto";
+conversationHistory=[];
+conversationId=createConversationId();
+messages.innerHTML="";
+document.getElementById("welcome").style.display="block";
 
-    this.style.height =
-        Math.min(this.scrollHeight, 130) + "px";
+removeSelectedImages();
+removeSelectedDocument();
 
+messageInput.value="";
+messageInput.style.height="auto";
+
+returnToChat();
+closeSidebar();
+}
+
+/* HISTORY PAGE */
+
+function showHistory(){
+saveConversation();
+showPage("history");
+
+pageContent.innerHTML=pageHeader("🕘 History")+`
+<p class="page-description">
+Find and reopen your previous NEXURA conversations.
+</p>
+<input class="page-input" id="historySearch"
+placeholder="Search conversations..."
+oninput="renderHistoryList()">
+
+<div id="historyList"></div>
+
+<button class="page-action danger" onclick="clearAllHistory()">
+Clear all history
+</button>
+`;
+
+renderHistoryList();
+}
+
+function renderHistoryList(){
+const container=document.getElementById("historyList");
+if(!container)return;
+
+const query=(document.getElementById("historySearch").value||"").toLowerCase();
+
+const results=conversations.filter(item=>
+safeText(item.title).toLowerCase().includes(query)
+);
+
+if(!results.length){
+container.innerHTML='<div class="empty-state">No conversations found.</div>';
+return;
+}
+
+container.innerHTML="";
+
+results.forEach(item=>{
+const card=document.createElement("div");
+card.className="page-list-item";
+
+const title=document.createElement("div");
+title.className="page-list-title";
+title.textContent=item.title||"Untitled conversation";
+
+const date=document.createElement("div");
+date.className="page-list-date";
+date.textContent=new Date(item.updated||Date.now()).toLocaleString();
+
+const actions=document.createElement("div");
+actions.className="page-list-actions";
+
+const open=document.createElement("button");
+open.className="page-small-btn";
+open.textContent="Open conversation";
+open.onclick=()=>openConversation(item);
+
+const remove=document.createElement("button");
+remove.className="page-small-btn delete";
+remove.textContent="Delete";
+remove.onclick=()=>deleteConversation(item.id);
+
+actions.appendChild(open);
+actions.appendChild(remove);
+card.appendChild(title);
+card.appendChild(date);
+card.appendChild(actions);
+container.appendChild(card);
+});
+}
+
+function openConversation(item){
+if(isSending)return;
+
+removeSelectedImages();
+removeSelectedDocument();
+
+conversationId=item.id||createConversationId();
+conversationHistory=Array.isArray(item.messages)?[...item.messages]:[];
+
+messages.innerHTML="";
+document.getElementById("welcome").style.display="none";
+
+conversationHistory.forEach(message=>{
+addMessage(message.content,message.role==="user"?"user":"ai");
 });
 
-
-/* =================================
-   NEW CHAT
-================================= */
-
-function newChat() {
-
-    if (isSending) return;
-
-    saveConversation();
-
-    conversationHistory = [];
-
-    conversationId = createConversationId();
-
-    messages.innerHTML = "";
-
-    document.getElementById("welcome").style.display = "block";
-
-    removeSelectedImages();
-
-    removeSelectedDocument();
-
-    messageInput.value = "";
-
-    messageInput.style.height = "auto";
-
-    closeSidebar();
-
+returnToChat();
 }
 
+function deleteConversation(id){
+conversations=conversations.filter(item=>item.id!==id);
 
-/* =================================
-   HISTORY
-================================= */
+localStorage.setItem("nexura_conversations",JSON.stringify(conversations));
 
-function showHistory() {
-
-    closeSidebar();
-
-    saveConversation();
-
-    if (!conversations.length) {
-
-        alert("You don't have any saved conversations yet.");
-
-        return;
-
-    }
-
-    let output = "YOUR CONVERSATION HISTORY\n\n";
-
-    conversations.forEach((item, index) => {
-
-        output +=
-            (index + 1) + ". " + item.title + "\n";
-
-    });
-
-    const choice = prompt(
-
-        output +
-        "\nEnter a conversation number to open it:"
-
-    );
-
-    if (choice === null) return;
-
-    const index = Number(choice) - 1;
-
-    if (
-        !Number.isInteger(index) ||
-        index < 0 ||
-        index >= conversations.length
-    ) {
-
-        alert("Invalid conversation number.");
-
-        return;
-
-    }
-
-    openConversation(conversations[index]);
-
+if(id===conversationId){
+conversationHistory=[];
+conversationId=createConversationId();
+messages.innerHTML="";
+document.getElementById("welcome").style.display="block";
 }
 
-
-function openConversation(item) {
-
-    if (isSending) return;
-
-    removeSelectedImages();
-
-    removeSelectedDocument();
-
-    conversationId = item.id || createConversationId();
-
-    conversationHistory = [...item.messages];
-
-    messages.innerHTML = "";
-
-    document.getElementById("welcome").style.display = "none";
-
-    conversationHistory.forEach(message => {
-
-        addMessage(
-            message.content,
-            message.role === "user" ? "user" : "ai"
-        );
-
-    });
-
-    closeSidebar();
-
+renderHistoryList();
 }
 
+function clearAllHistory(){
+if(!confirm("Delete all saved conversation history?"))return;
 
-/* =================================
-   MEMORY
-================================= */
+conversations=[];
+localStorage.removeItem("nexura_conversations");
 
-function showMemory() {
+conversationHistory=[];
+conversationId=createConversationId();
+messages.innerHTML="";
+document.getElementById("welcome").style.display="block";
 
-    const choice = confirm(
-
-        "NEXURA conversation context is currently " +
-        (memoryEnabled ? "ENABLED." : "DISABLED.") +
-        "\n\nPress OK to switch it."
-
-    );
-
-    if (!choice) return;
-
-    memoryEnabled = !memoryEnabled;
-
-    localStorage.setItem(
-        "nexura_memory_enabled",
-        memoryEnabled ? "true" : "false"
-    );
-
-    alert(
-        "Conversation context is now " +
-        (memoryEnabled ? "enabled." : "disabled.")
-    );
-
+renderHistoryList();
 }
 
+/* MEMORY PAGE */
 
-/* =================================
-   LIBRARY
-================================= */
+function updateMemorySwitch(){
+const button=document.getElementById("memorySwitch");
+const status=document.getElementById("memoryStatus");
 
-function showLibrary() {
+if(!button||!status)return;
 
-    closeSidebar();
-
-    if (!libraryItems.length) {
-
-        alert("Your Library is currently empty.");
-
-        return;
-
-    }
-
-    let output = "YOUR LIBRARY\n\n";
-
-    libraryItems.forEach((item, index) => {
-
-        output +=
-            (index + 1) + ". " + item.name + "\n";
-
-    });
-
-    alert(output);
-
+button.classList.toggle("on",memoryEnabled);
+status.textContent=memoryEnabled?"ON":"OFF";
 }
 
+function togglePersonalMemory(){
+memoryEnabled=!memoryEnabled;
 
-/* =================================
-   SETTINGS
-================================= */
+localStorage.setItem("nexura_memory_enabled",memoryEnabled?"true":"false");
 
-function showSettings() {
+updateMemorySwitch();
 
-    closeSidebar();
-
-    const choice = confirm(
-
-        "NEXURA SETTINGS\n\n" +
-        "Conversation context: " +
-        (memoryEnabled ? "ON" : "OFF") +
-        "\n\nPress OK to change the memory setting."
-
-    );
-
-    if (choice) showMemory();
-
+if(currentPage==="memory")showMemory();
+if(currentPage==="settings")showSettings();
 }
 
+function showMemory(){
+showPage("memory");
 
-/* =================================
-   FEATURE AREAS
-================================= */
+pageContent.innerHTML=pageHeader("🧠 Memory")+`
+<p class="page-description">
+Manage information NEXURA can use to personalise its responses.
+</p>
 
-function showFeature(feature) {
+<div class="page-card">
+<div class="setting-row">
+<div>
+<strong>Personal Memory</strong>
+<small>Allow NEXURA to use your saved memories in conversations.</small>
+</div>
+<button class="toggle-button ${memoryEnabled?"enabled":""}"
+onclick="togglePersonalMemory()">
+${memoryEnabled?"ON":"OFF"}
+</button>
+</div>
+</div>
 
-    closeSidebar();
+<div class="page-card">
+<h3>Add a memory</h3>
+<p>Save a preference, interest or useful detail for future conversations.</p>
+<input class="page-input" id="memoryInput"
+maxlength="500" placeholder="Example: I prefer simple explanations.">
+<button class="page-action" onclick="addMemory()">Save memory</button>
+</div>
 
-    const descriptions = {
+<div class="page-card">
+<h3>Your saved memories</h3>
+<p>These memories are stored locally in this browser.</p>
+<div id="memoryList"></div>
+<button class="page-action danger" onclick="clearAllMemories()">
+Delete all memories
+</button>
+</div>
+`;
 
-        "Images":
-            "Images: Upload up to three pictures together. NEXURA automatically compresses large pictures before analysis.",
-
-        "Image Studio":
-            "Image Studio: Image generation and editing require an image-generation service. This integration is not connected yet.",
-
-        "Video Studio":
-            "Video Studio: Video generation and understanding are planned integrations.",
-
-        "Voice":
-            "Voice: Voice input and output are available through the attachment menu and AI response controls.",
-
-        "Documents":
-            "Documents: Upload PDF, TXT, MD or DOCX files up to 8 MB. Ask NEXURA to summarise, explain, analyse or answer questions about your document.",
-
-        "Research":
-            "Research: Ask NEXURA research questions directly in the chat. Live web research requires a search integration.",
-
-        "Coding":
-            "Coding: Ask NEXURA to write, explain, debug and improve code directly in the chat.",
-
-        "Writing":
-            "Writing: Ask NEXURA to help with articles, letters, essays and other writing tasks.",
-
-        "Tools":
-            "Tools: NEXURA can assist with calculations, explanations and problem-solving through chat.",
-
-        "Projects":
-            "Projects: Project management and persistent workspaces are planned for a future integration."
-
-    };
-
-    addMessage(
-        descriptions[feature] ||
-        feature + " is not available yet.",
-        "ai"
-    );
-
+renderMemoryList();
 }
 
+function addMemory(){
+const input=document.getElementById("memoryInput");
+const value=input.value.trim();
 
-/* =================================
-   VOICE INPUT
-================================= */
-
-function startVoiceInput() {
-
-    closeAttachMenu();
-
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-
-        alert("Voice input is not supported by this browser.");
-
-        return;
-
-    }
-
-    const recognition = new SpeechRecognition();
-
-    recognition.lang = "en-US";
-
-    recognition.interimResults = false;
-
-    recognition.onresult = event => {
-
-        messageInput.value =
-            event.results[0][0].transcript;
-
-        messageInput.focus();
-
-        messageInput.dispatchEvent(
-            new Event("input")
-        );
-
-    };
-
-    recognition.onerror = () => {
-
-        alert("Voice recognition could not start.");
-
-    };
-
-    recognition.start();
-
+if(!value){
+alert("Enter something to save first.");
+return;
 }
 
-
-/* =================================
-   VOICE OUTPUT
-================================= */
-
-function speakLastResponse() {
-
-    if (!("speechSynthesis" in window)) {
-
-        alert("Voice output is not supported by this browser.");
-
-        return;
-
-    }
-
-    const last = conversationHistory
-        .filter(item => item.role === "assistant")
-        .pop();
-
-    if (!last) {
-
-        alert("There is no AI response to read.");
-
-        return;
-
-    }
-
-    window.speechSynthesis.cancel();
-
-    const speech = new SpeechSynthesisUtterance(last.content);
-
-    speech.lang = "en-US";
-
-    window.speechSynthesis.speak(speech);
-
-}
-
-
-/* =================================
-   SAVE CHAT WHEN LEAVING
-================================= */
-
-window.addEventListener("pagehide", () => {
-
-    saveConversation();
-
+personalMemories.unshift({
+id:createConversationId(),
+text:value,
+created:Date.now()
 });
+
+personalMemories=personalMemories.slice(0,100);
+saveMemories();
+showMemory();
+}
+
+function renderMemoryList(){
+const container=document.getElementById("memoryList");
+if(!container)return;
+
+if(!personalMemories.length){
+container.innerHTML='<div class="empty-state">You have no saved memories yet.</div>';
+return;
+}
+
+container.innerHTML="";
+
+personalMemories.forEach(item=>{
+const card=document.createElement("div");
+card.className="page-list-item";
+
+const content=document.createElement("div");
+content.className="page-list-title";
+content.textContent=item.text;
+
+const actions=document.createElement("div");
+actions.className="page-list-actions";
+
+const edit=document.createElement("button");
+edit.className="page-small-btn";
+edit.textContent="Edit";
+edit.onclick=()=>{
+const updated=prompt("Edit this memory:",item.text);
+if(updated===null)return;
+
+if(!updated.trim()){
+alert("Memory cannot be empty.");
+return;
+}
+
+item.text=updated.trim().slice(0,500);
+saveMemories();
+renderMemoryList();
+};
+
+const remove=document.createElement("button");
+remove.className="page-small-btn delete";
+remove.textContent="Delete";
+remove.onclick=()=>{
+personalMemories=personalMemories.filter(memory=>memory.id!==item.id);
+saveMemories();
+renderMemoryList();
+};
+
+actions.appendChild(edit);
+actions.appendChild(remove);
+card.appendChild(content);
+card.appendChild(actions);
+container.appendChild(card);
+});
+}
+
+function clearAllMemories(){
+if(!confirm("Delete all your saved personal memories?"))return;
+
+personalMemories=[];
+saveMemories();
+renderMemoryList();
+}
+
+/* LIBRARY PAGE */
+
+function showLibrary(){
+showPage("library");
+
+pageContent.innerHTML=pageHeader("📚 Library")+`
+<p class="page-description">
+Your uploaded documents and pictures.
+</p>
+<div id="libraryList"></div>
+`;
+
+renderLibrary();
+}
+
+function renderLibrary(){
+const container=document.getElementById("libraryList");
+if(!container)return;
+
+if(!libraryItems.length){
+container.innerHTML='<div class="empty-state">Your Library is empty.</div>';
+return;
+}
+
+container.innerHTML="";
+
+libraryItems.forEach((item,index)=>{
+const card=document.createElement("div");
+card.className="page-list-item";
+
+const title=document.createElement("div");
+title.className="page-list-title";
+title.textContent=item.name;
+
+const details=document.createElement("div");
+details.className="page-list-date";
+details.textContent=(item.size/1048576).toFixed(2)+" MB · "+new Date(item.date).toLocaleString();
+
+const remove=document.createElement("button");
+remove.className="page-small-btn delete";
+remove.textContent="Remove from Library";
+remove.style.marginTop="10px";
+remove.onclick=()=>{
+libraryItems.splice(index,1);
+saveLibrary();
+renderLibrary();
+};
+
+card.appendChild(title);
+card.appendChild(details);
+card.appendChild(remove);
+container.appendChild(card);
+});
+}
+
+/* SETTINGS PAGE */
+
+function showSettings(){
+showPage("settings");
+
+pageContent.innerHTML=pageHeader("⚙️ Settings")+`
+<p class="page-description">
+Manage your NEXURA preferences and privacy.
+</p>
+
+<div class="page-card">
+<h3>Personalisation</h3>
+<div class="setting-row">
+<div>
+<strong>Personal Memory</strong>
+<small>Use your saved personal information in conversations.</small>
+</div>
+<button class="toggle-button ${memoryEnabled?"enabled":""}"
+onclick="togglePersonalMemory()">
+${memoryEnabled?"ON":"OFF"}
+</button>
+</div>
+</div>
+
+<div class="page-card">
+<h3>Chat preferences</h3>
+<div class="setting-row">
+<div>
+<strong>Conversation Context</strong>
+<small>Allow NEXURA to consider previous messages in the current conversation.</small>
+</div>
+<button class="toggle-button ${contextEnabled?"enabled":""}"
+onclick="toggleConversationContext()">
+${contextEnabled?"ON":"OFF"}
+</button>
+</div>
+</div>
+
+<div class="page-card">
+<h3>Privacy and storage</h3>
+<p>Your conversations, library information and memories are stored in this browser. Clearing browser data may remove them.</p>
+<button class="page-action" onclick="showMemory()">Manage memories</button>
+</div>
+
+<div class="page-card">
+<h3>About NEXURA</h3>
+<p>NEXURA AI · Version 2.4</p>
+<p>One Platform. Endless Possibilities.</p>
+</div>
+`;
+}
+
+function toggleConversationContext(){
+contextEnabled=!contextEnabled;
+
+localStorage.setItem("nexura_context_enabled",contextEnabled?"true":"false");
+
+showSettings();
+}
+
+/* FEATURE AREAS */
+
+function showFeature(feature){
+closeSidebar();
+
+const descriptions={
+"Images":"Upload up to three pictures together. NEXURA compresses large pictures before analysis.",
+"Image Studio":"Image generation and editing are not connected yet.",
+"Video Studio":"Video generation and understanding are planned integrations.",
+"Voice":"Voice input is available through the attachment menu. Voice output can read the latest response.",
+"Documents":"Upload PDF, TXT, MD or DOCX files up to 8 MB for analysis.",
+"Research":"Ask NEXURA research questions directly in the chat. Live web research requires a search integration.",
+"Coding":"Ask NEXURA to write, explain, debug and improve code.",
+"Writing":"Ask NEXURA to help with articles, letters, essays and other writing tasks.",
+"Tools":"NEXURA can assist with calculations, explanations and problem-solving.",
+"Projects":"Project management and persistent workspaces are planned."
+};
+
+returnToChat();
+addMessage(descriptions[feature]||feature+" is not available yet.","ai");
+}
+
+/* VOICE INPUT */
+
+function startVoiceInput(){
+closeAttachMenu();
+
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+if(!SpeechRecognition){
+alert("Voice input is not supported by this browser.");
+return;
+}
+
+const recognition=new SpeechRecognition();
+recognition.lang="en-US";
+recognition.interimResults=false;
+
+recognition.onresult=event=>{
+messageInput.value=event.results[0][0].transcript;
+messageInput.focus();
+messageInput.dispatchEvent(new Event("input"));
+};
+
+recognition.onerror=()=>alert("Voice recognition could not start.");
+recognition.start();
+}
+
+/* VOICE OUTPUT */
+
+function speakLastResponse(){
+if(!("speechSynthesis" in window)){
+alert("Voice output is not supported by this browser.");
+return;
+}
+
+const last=conversationHistory.filter(item=>item.role==="assistant").pop();
+
+if(!last){
+alert("There is no AI response to read.");
+return;
+}
+
+window.speechSynthesis.cancel();
+
+const speech=new SpeechSynthesisUtterance(last.content);
+speech.lang="en-US";
+window.speechSynthesis.speak(speech);
+}
+
+/* SAVE WHEN LEAVING */
+
+window.addEventListener("pagehide",saveConversation);
+
+/* STARTUP */
+
+updateMemorySwitch();
 
 </script>
-
 </body>
 </html>
