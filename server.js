@@ -93,13 +93,20 @@ Be intelligent, helpful, respectful and engaging.
 // IMAGE UPLOAD CONFIGURATION
 // =====================================
 
+const MAX_IMAGES = 3;
+
+const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
+
+const MAX_TOTAL_SIZE = 12 * 1024 * 1024;
+
+
 const upload = multer({
 
     storage: multer.memoryStorage(),
 
     limits: {
-        fileSize: 10 * 1024 * 1024,
-        files: 5
+        fileSize: MAX_IMAGE_SIZE,
+        files: MAX_IMAGES
     },
 
     fileFilter: (req, file, callback) => {
@@ -111,14 +118,19 @@ const upload = multer({
         ];
 
         if (allowedTypes.includes(file.mimetype)) {
+
             callback(null, true);
+
         } else {
+
             callback(
                 new Error(
                     "Unsupported image format. Please use JPG, PNG or WEBP."
                 )
             );
+
         }
+
     }
 
 });
@@ -128,14 +140,17 @@ const upload = multer({
 // file and image.
 
 const imageUpload = upload.fields([
+
     {
         name: "file",
-        maxCount: 5
+        maxCount: MAX_IMAGES
     },
+
     {
         name: "image",
-        maxCount: 5
+        maxCount: MAX_IMAGES
     }
+
 ]);
 
 
@@ -168,7 +183,9 @@ async function askGroq(model, messages, maxTokens) {
     };
 
     if (model === VISION_MODEL) {
+
         requestBody.reasoning_format = "hidden";
+
     }
 
     const response = await fetch(GROQ_URL, {
@@ -176,8 +193,11 @@ async function askGroq(model, messages, maxTokens) {
         method: "POST",
 
         headers: {
+
             "Content-Type": "application/json",
+
             "Authorization": `Bearer ${apiKey}`
+
         },
 
         body: JSON.stringify(requestBody),
@@ -203,7 +223,11 @@ async function askGroq(model, messages, maxTokens) {
         data.choices?.[0]?.message?.content;
 
     if (!answer) {
-        throw new Error("The AI returned an empty response.");
+
+        throw new Error(
+            "The AI returned an empty response."
+        );
+
     }
 
     return {
@@ -236,7 +260,11 @@ app.get("/", (req, res) => {
 
         multipleImages: true,
 
-        maximumImages: 5
+        maximumImages: MAX_IMAGES,
+
+        maximumImageSize: "4MB",
+
+        maximumTotalImageSize: "12MB"
 
     });
 
@@ -256,7 +284,9 @@ app.post("/api/chat", async (req, res) => {
         if (!Array.isArray(messages) || messages.length === 0) {
 
             return res.status(400).json({
+
                 error: "Please provide a conversation."
+
             });
 
         }
@@ -283,7 +313,9 @@ app.post("/api/chat", async (req, res) => {
         if (!validMessages.some(m => m.role === "user")) {
 
             return res.status(400).json({
+
                 error: "A user message is required."
+
             });
 
         }
@@ -294,12 +326,17 @@ app.post("/api/chat", async (req, res) => {
             CHAT_MODEL,
 
             [
+
                 {
+
                     role: "system",
+
                     content: SYSTEM_PROMPT
+
                 },
 
                 ...validMessages
+
             ],
 
             3500
@@ -336,14 +373,14 @@ app.post("/api/chat", async (req, res) => {
 
 // =====================================
 // IMAGE UNDERSTANDING
-// SUPPORTS UP TO 5 IMAGES
+// SUPPORTS UP TO 3 IMAGES
 // =====================================
 
 app.post("/api/vision", imageUpload, async (req, res) => {
 
     try {
 
-        // Accept either "file" or "image" field.
+        // Accept either "file" or "image".
 
         const uploadedFiles = [
 
@@ -365,19 +402,44 @@ app.post("/api/vision", imageUpload, async (req, res) => {
         }
 
 
-        if (uploadedFiles.length > 5) {
+        // Maximum 3 images.
+
+        if (uploadedFiles.length > MAX_IMAGES) {
 
             return res.status(400).json({
 
-                error: "You can upload a maximum of 5 images at once."
+                error:
+                    "You can upload a maximum of 3 images at once."
 
             });
 
         }
 
 
-        // Accept both "message" and "question"
-        // from the frontend.
+        // Check combined image size.
+
+        const totalSize = uploadedFiles.reduce(
+
+            (total, file) => total + file.size,
+
+            0
+
+        );
+
+
+        if (totalSize > MAX_TOTAL_SIZE) {
+
+            return res.status(400).json({
+
+                error:
+                    "The combined image size is too large. Please reduce the image sizes."
+
+            });
+
+        }
+
+
+        // Accept both message and question.
 
         const userQuestion =
 
@@ -388,7 +450,7 @@ app.post("/api/vision", imageUpload, async (req, res) => {
             "Please analyse the uploaded image or images clearly.";
 
 
-        // Prepare image content for the AI.
+        // Prepare image content.
 
         const imageContent = uploadedFiles.map(file => {
 
@@ -403,13 +465,17 @@ app.post("/api/vision", imageUpload, async (req, res) => {
                 type: "image_url",
 
                 image_url: {
+
                     url: imageUrl
+
                 }
 
             };
 
         });
 
+
+        // Prepare AI conversation.
 
         const messages = [
 
@@ -457,7 +523,7 @@ For trading charts:
 
                         type: "text",
 
-                        text: userQuestion
+                        text: userQuestion.slice(0, 12000)
 
                     },
 
@@ -470,13 +536,16 @@ For trading charts:
         ];
 
 
+        // Reduced to 700 tokens to help
+        // avoid the previous OTPM errors.
+
         const result = await askGroq(
 
             VISION_MODEL,
 
             messages,
 
-            2500
+            700
 
         );
 
@@ -539,7 +608,7 @@ app.get("/api/features", (req, res) => {
 
         multipleImageAnalysis: true,
 
-        maximumImages: 5,
+        maximumImages: MAX_IMAGES,
 
         imageGeneration: false,
 
@@ -582,7 +651,7 @@ app.use((error, req, res, next) => {
             return res.status(400).json({
 
                 error:
-                    "An image is larger than the 10 MB limit."
+                    "An image is larger than the 4 MB compressed-image limit."
 
             });
 
@@ -594,7 +663,19 @@ app.use((error, req, res, next) => {
             return res.status(400).json({
 
                 error:
-                    "You can upload a maximum of 5 images."
+                    "You can upload a maximum of 3 images."
+
+            });
+
+        }
+
+
+        if (error.code === "LIMIT_UNEXPECTED_FILE") {
+
+            return res.status(400).json({
+
+                error:
+                    "Unexpected upload field. Please try selecting your images again."
 
             });
 
