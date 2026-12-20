@@ -392,7 +392,7 @@ button {
     background: #263b5b;
 }
 
-/* IMAGE PREVIEWS */
+/* ATTACHMENT PREVIEWS */
 
 .selected-file {
     display: none;
@@ -447,6 +447,50 @@ button {
     color: #8192ad;
     font-size: 11px;
     margin-top: 5px;
+}
+
+/* DOCUMENT PREVIEW */
+
+.document-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #172b49;
+    border: 1px solid #344968;
+    padding: 12px;
+    border-radius: 11px;
+    max-width: 100%;
+}
+
+.document-icon {
+    font-size: 27px;
+}
+
+.document-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.document-name {
+    font-size: 13px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.document-size {
+    color: #91a3bf;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.remove-document {
+    border: none;
+    background: #d92f45;
+    border-radius: 50%;
+    width: 27px;
+    height: 27px;
+    font-size: 17px;
+    flex-shrink: 0;
 }
 
 .note {
@@ -586,9 +630,17 @@ What would you like to explore today? ✨
 <div class="input-box">
 
 <div class="selected-file" id="selectedFile">
-<div class="preview-heading">Selected images</div>
+
+<div class="preview-heading" id="previewHeading">
+Selected attachments
+</div>
+
 <div class="preview-grid" id="previewGrid"></div>
+
 <div class="preview-count" id="previewCount"></div>
+
+<div id="documentPreview" style="display:none"></div>
+
 </div>
 
 <div class="input-row">
@@ -627,7 +679,7 @@ onclick="toggleAttachMenu(event)">+</button>
 </div>
 
 <input type="file" id="fileInput" hidden
-accept=".pdf,.doc,.docx,.txt,.csv,.xlsx,.pptx">
+accept=".pdf,.txt,.md,.docx">
 
 <input type="file" id="imageInput" hidden
 accept="image/jpeg,image/png,image/webp"
@@ -663,12 +715,16 @@ onclick="sendMessage()">↑</button>
 ================================= */
 
 const API_BASE = "https://nexura-ai-api.onrender.com";
+
 const API_URL = API_BASE + "/api/chat";
+
 const VISION_URL = API_BASE + "/api/vision";
+
+const DOCUMENT_URL = API_BASE + "/api/upload";
 
 
 /* =================================
-   IMAGE LIMITS
+   UPLOAD LIMITS
 ================================= */
 
 const MAX_IMAGES = 3;
@@ -678,6 +734,15 @@ const MAX_IMAGE_SIZE = 100 * 1024 * 1024;
 const MAX_COMPRESSED_SIZE = 4 * 1024 * 1024;
 
 const MAX_TOTAL_SIZE = 12 * 1024 * 1024;
+
+const MAX_DOCUMENT_SIZE = 8 * 1024 * 1024;
+
+const ALLOWED_DOCUMENT_EXTENSIONS = [
+    "pdf",
+    "txt",
+    "md",
+    "docx"
+];
 
 
 /* =================================
@@ -689,6 +754,8 @@ let conversationHistory = [];
 let conversationId = createConversationId();
 
 let selectedImages = [];
+
+let selectedDocument = null;
 
 let previewUrls = [];
 
@@ -729,7 +796,10 @@ const previewGrid = document.getElementById("previewGrid");
 const previewCount = document.getElementById("previewCount");
 
 const previewHeading =
-    selectedFileBox.querySelector(".preview-heading");
+    document.getElementById("previewHeading");
+
+const documentPreview =
+    document.getElementById("documentPreview");
 
 
 /* =================================
@@ -1097,6 +1167,18 @@ async function handleImageSelection(event) {
 
     if (!files.length) return;
 
+    if (selectedDocument) {
+
+        alert(
+            "Please remove your selected document before adding images."
+        );
+
+        event.target.value = "";
+
+        return;
+
+    }
+
     const remaining = MAX_IMAGES - selectedImages.length;
 
     if (remaining <= 0) {
@@ -1197,7 +1279,7 @@ async function handleImageSelection(event) {
 
     if (!selectedImages.length) {
 
-        previewHeading.textContent = "Selected images";
+        previewHeading.textContent = "Selected attachments";
 
     }
 
@@ -1216,13 +1298,17 @@ function renderImagePreviews() {
 
     previewUrls = [];
 
-    if (!selectedImages.length) {
+    documentPreview.style.display = "none";
+
+    documentPreview.innerHTML = "";
+
+    if (!selectedImages.length && !selectedDocument) {
 
         selectedFileBox.style.display = "none";
 
         previewCount.textContent = "";
 
-        previewHeading.textContent = "Selected images";
+        previewHeading.textContent = "Selected attachments";
 
         return;
 
@@ -1289,6 +1375,169 @@ function renderImagePreviews() {
 
 
 /* =================================
+   DOCUMENT SELECTION
+================================= */
+
+function handleDocumentSelection(event) {
+
+    const file = event.target.files &&
+        event.target.files[0];
+
+    if (!file) return;
+
+    if (selectedImages.length) {
+
+        alert(
+            "Please remove your selected images before adding a document."
+        );
+
+        event.target.value = "";
+
+        return;
+
+    }
+
+    const extension = file.name
+        .split(".")
+        .pop()
+        .toLowerCase();
+
+    if (!ALLOWED_DOCUMENT_EXTENSIONS.includes(extension)) {
+
+        alert(
+            "Unsupported document format.\n\n" +
+            "NEXURA currently supports PDF, TXT, MD and DOCX."
+        );
+
+        event.target.value = "";
+
+        return;
+
+    }
+
+    if (file.size > MAX_DOCUMENT_SIZE) {
+
+        alert(
+            "This document is larger than 8 MB.\n\n" +
+            "Please choose a smaller document."
+        );
+
+        event.target.value = "";
+
+        return;
+
+    }
+
+    if (file.size === 0) {
+
+        alert("This document appears to be empty.");
+
+        event.target.value = "";
+
+        return;
+
+    }
+
+    selectedDocument = file;
+
+    renderDocumentPreview();
+
+    event.target.value = "";
+
+}
+
+
+function renderDocumentPreview() {
+
+    previewGrid.innerHTML = "";
+
+    previewCount.textContent = "";
+
+    previewHeading.textContent = "Selected document";
+
+    selectedFileBox.style.display = "block";
+
+    documentPreview.style.display = "block";
+
+    documentPreview.innerHTML = "";
+
+    if (!selectedDocument) {
+
+        documentPreview.style.display = "none";
+
+        renderImagePreviews();
+
+        return;
+
+    }
+
+    const container = document.createElement("div");
+
+    container.className = "document-preview";
+
+    const icon = document.createElement("div");
+
+    icon.className = "document-icon";
+
+    icon.textContent = "📄";
+
+    const details = document.createElement("div");
+
+    details.className = "document-details";
+
+    const name = document.createElement("div");
+
+    name.className = "document-name";
+
+    name.textContent = selectedDocument.name;
+
+    const size = document.createElement("div");
+
+    size.className = "document-size";
+
+    size.textContent =
+        (selectedDocument.size / (1024 * 1024)).toFixed(2) +
+        " MB · Ready for analysis";
+
+    const remove = document.createElement("button");
+
+    remove.className = "remove-document";
+
+    remove.type = "button";
+
+    remove.textContent = "×";
+
+    remove.title = "Remove document";
+
+    remove.onclick = removeSelectedDocument;
+
+    details.appendChild(name);
+
+    details.appendChild(size);
+
+    container.appendChild(icon);
+
+    container.appendChild(details);
+
+    container.appendChild(remove);
+
+    documentPreview.appendChild(container);
+
+}
+
+
+function removeSelectedDocument() {
+
+    selectedDocument = null;
+
+    document.getElementById("fileInput").value = "";
+
+    renderImagePreviews();
+
+}
+
+
+/* =================================
    FILE INPUTS
 ================================= */
 
@@ -1298,22 +1547,8 @@ document.getElementById("imageInput")
 document.getElementById("cameraInput")
     .addEventListener("change", handleImageSelection);
 
-
 document.getElementById("fileInput")
-    .addEventListener("change", event => {
-
-        if (event.target.files.length) {
-
-            alert(
-                "Document analysis is not connected yet. " +
-                "Image analysis is currently available."
-            );
-
-        }
-
-        event.target.value = "";
-
-    });
+    .addEventListener("change", handleDocumentSelection);
 
 
 document.getElementById("videoInput")
@@ -1439,18 +1674,29 @@ function scrollToBottom() {
    LOADING
 ================================= */
 
-function showLoading(imageCount) {
+function showLoading(imageCount, documentName) {
 
     const loading = document.createElement("div");
 
     loading.className = "message ai-message typing";
 
-    loading.textContent = imageCount
+    if (documentName) {
 
-        ? "🖼️ NEXURA is analysing " +
-          imageCount + " compressed image(s)..."
+        loading.textContent =
+            "📄 NEXURA is analysing " +
+            documentName + "...";
 
-        : "🧠 NEXURA is thinking...";
+    } else if (imageCount) {
+
+        loading.textContent =
+            "🖼️ NEXURA is analysing " +
+            imageCount + " compressed image(s)...";
+
+    } else {
+
+        loading.textContent = "🧠 NEXURA is thinking...";
+
+    }
 
     messages.appendChild(loading);
 
@@ -1473,24 +1719,55 @@ async function sendMessage() {
 
     const images = [...selectedImages];
 
-    if (!text && !images.length) return;
+    const documentFile = selectedDocument;
 
-    const userText = images.length
+    if (!text && !images.length && !documentFile) return;
 
-        ? "🖼️ " + images.length +
-          " image(s) attached." +
-          (text ? "\n" + text : "")
+    let userText;
 
-        : text;
+    if (documentFile) {
+
+        userText =
+            "📄 Document attached: " +
+            documentFile.name +
+            (text ? "\n" + text : "\nPlease analyse this document.");
+
+    } else if (images.length) {
+
+        userText =
+            "🖼️ " + images.length +
+            " image(s) attached." +
+            (text ? "\n" + text : "");
+
+    } else {
+
+        userText = text;
+
+    }
 
     addMessage(userText, "user");
+
+    let historyMessage = text;
+
+    if (documentFile && !historyMessage) {
+
+        historyMessage =
+            "Please analyse the attached document: " +
+            documentFile.name;
+
+    }
+
+    if (images.length && !historyMessage) {
+
+        historyMessage = "Please analyse the attached images.";
+
+    }
 
     conversationHistory.push({
 
         role: "user",
 
-        content: text ||
-            "Please analyse the attached images."
+        content: historyMessage
 
     });
 
@@ -1498,7 +1775,10 @@ async function sendMessage() {
 
     messageInput.style.height = "auto";
 
-    const loading = showLoading(images.length);
+    const loading = showLoading(
+        images.length,
+        documentFile ? documentFile.name : null
+    );
 
     isSending = true;
 
@@ -1508,7 +1788,32 @@ async function sendMessage() {
 
         let response;
 
-        if (images.length) {
+        /* DOCUMENT ANALYSIS */
+
+        if (documentFile) {
+
+            const formData = new FormData();
+
+            formData.append("file", documentFile);
+
+            formData.append(
+                "question",
+                text || "Please provide a clear and detailed analysis of this document."
+            );
+
+            response = await fetch(DOCUMENT_URL, {
+
+                method: "POST",
+
+                body: formData
+
+            });
+
+        }
+
+        /* IMAGE ANALYSIS */
+
+        else if (images.length) {
 
             const formData = new FormData();
 
@@ -1531,7 +1836,11 @@ async function sendMessage() {
 
             });
 
-        } else {
+        }
+
+        /* NORMAL CHAT */
+
+        else {
 
             const history = memoryEnabled
 
@@ -1596,11 +1905,21 @@ async function sendMessage() {
 
         saveConversation();
 
+        /* SAVE SUCCESSFULLY ANALYSED ATTACHMENTS */
+
         images.forEach(file => {
 
             addToLibrary(file);
 
         });
+
+        if (documentFile) {
+
+            addToLibrary(documentFile);
+
+            removeSelectedDocument();
+
+        }
 
         if (images.length) {
 
@@ -1680,6 +1999,8 @@ function newChat() {
 
     removeSelectedImages();
 
+    removeSelectedDocument();
+
     messageInput.value = "";
 
     messageInput.style.height = "auto";
@@ -1747,6 +2068,10 @@ function showHistory() {
 function openConversation(item) {
 
     if (isSending) return;
+
+    removeSelectedImages();
+
+    removeSelectedDocument();
 
     conversationId = item.id || createConversationId();
 
@@ -1876,7 +2201,7 @@ function showFeature(feature) {
             "Voice: Voice input and output are available through the attachment menu and AI response controls.",
 
         "Documents":
-            "Documents: PDF, Word and spreadsheet analysis are not connected yet.",
+            "Documents: Upload PDF, TXT, MD or DOCX files up to 8 MB. Ask NEXURA to summarise, explain, analyse or answer questions about your document.",
 
         "Research":
             "Research: Ask NEXURA research questions directly in the chat. Live web research requires a search integration.",
