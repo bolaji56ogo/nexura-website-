@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>NEXURA AI</title>
 
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -450,6 +449,13 @@ button {
     margin-top: 5px;
 }
 
+.note {
+    text-align: center;
+    color: #70839f;
+    font-size: 10px;
+    padding-top: 8px;
+}
+
 /* MOBILE */
 
 .overlay {
@@ -546,7 +552,7 @@ button {
 <button class="side-btn" onclick="showSettings()">⚙️ Settings</button>
 
 <div class="sidebar-bottom">
-<button class="side-btn">NEXURA AI · v2.2</button>
+<button class="side-btn">NEXURA AI · v2.3</button>
 </div>
 
 </aside>
@@ -579,18 +585,10 @@ What would you like to explore today? ✨
 
 <div class="input-box">
 
-<!-- IMAGE PREVIEW AREA -->
-
 <div class="selected-file" id="selectedFile">
-
-<div class="preview-heading">
-Selected images
-</div>
-
+<div class="preview-heading">Selected images</div>
 <div class="preview-grid" id="previewGrid"></div>
-
 <div class="preview-count" id="previewCount"></div>
-
 </div>
 
 <div class="input-row">
@@ -600,6 +598,7 @@ Selected images
 <button class="plus-btn"
 id="plusButton"
 type="button"
+aria-expanded="false"
 onclick="toggleAttachMenu(event)">+</button>
 
 <div class="attach-menu" id="attachMenu">
@@ -618,6 +617,10 @@ onclick="toggleAttachMenu(event)">+</button>
 
 <button class="attach-option" onclick="selectFile('videoInput')">
 🎥 Upload video
+</button>
+
+<button class="attach-option" onclick="startVoiceInput()">
+🎙️ Voice input
 </button>
 
 </div>
@@ -641,6 +644,7 @@ accept="video/*">
 placeholder="Message NEXURA..."></textarea>
 
 <button class="send-btn" id="sendButton"
+type="button"
 onclick="sendMessage()">↑</button>
 
 </div>
@@ -654,1106 +658,38 @@ onclick="sendMessage()">↑</button>
 
 <script>
 
-/* BACKEND */
-
-const API_BASE = "https://nexura-ai-api.onrender.com";
-
-const API_URL = API_BASE + "/api/chat";
-
-const VISION_URL = API_BASE + "/api/vision";
-
-const MAX_IMAGES = 5;
-
-const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
-
-
-/* STATE */
-
-let conversationHistory = [];
-
-let conversationId = createConversationId();
-
-let selectedImages = [];
-
-let previewUrls = [];
-
-let isSending = false;
-
-let memoryEnabled =
-    localStorage.getItem("nexura_memory_enabled") !== "false";
-
-let conversations = loadSavedConversations();
-
-let libraryItems = loadLibrary();
-
-
-/* ELEMENTS */
-
-const sidebar = document.getElementById("sidebar");
-
-const overlay = document.getElementById("overlay");
-
-const attachMenu = document.getElementById("attachMenu");
-
-const plusButton = document.getElementById("plusButton");
-
-const messageInput = document.getElementById("messageInput");
-
-const messages = document.getElementById("messages");
-
-const chatArea = document.getElementById("chatArea");
-
-const sendButton = document.getElementById("sendButton");
-
-const selectedFileBox = document.getElementById("selectedFile");
-
-const previewGrid = document.getElementById("previewGrid");
-
-const previewCount = document.getElementById("previewCount");
-
-
-/* CONVERSATION ID */
-
-function createConversationId() {
-
-    if (window.crypto && crypto.randomUUID) {
-        return crypto.randomUUID();
-    }
-
-    return Date.now().toString(36) +
-        Math.random().toString(36).slice(2);
-
-}
-
-
-/* MARKDOWN */
-
-if (typeof marked !== "undefined") {
-
-    marked.setOptions({
-        gfm: true,
-        breaks: true
-    });
-
-}
-
-
-/* STORAGE */
-
-function loadSavedConversations() {
-
-    try {
-
-        return JSON.parse(
-            localStorage.getItem("nexura_conversations") || "[]"
-        );
-
-    } catch {
-
-        return [];
-
-    }
-
-}
-
-
-function loadLibrary() {
-
-    try {
-
-        return JSON.parse(
-            localStorage.getItem("nexura_library") || "[]"
-        );
-
-    } catch {
-
-        return [];
-
-    }
-
-}
-
-
-function saveLibrary() {
-
-    try {
-
-        localStorage.setItem(
-            "nexura_library",
-            JSON.stringify(libraryItems)
-        );
-
-    } catch (error) {
-
-        console.error("Library storage failed:", error);
-
-    }
-
-}
-
-
-function saveConversation() {
-
-    if (!conversationHistory.length) return;
-
-    const existingIndex = conversations.findIndex(
-        item => item.id === conversationId
-    );
-
-    const firstMessage = conversationHistory.find(
-        item => item.role === "user"
-    );
-
-    const conversation = {
-
-        id: conversationId,
-
-        title: firstMessage
-            ? firstMessage.content.slice(0, 40)
-            : "New conversation",
-
-        messages: conversationHistory,
-
-        updated: Date.now()
-
-    };
-
-
-    if (existingIndex >= 0) {
-
-        conversations[existingIndex] = conversation;
-
-    } else {
-
-        conversations.unshift(conversation);
-
-    }
-
-
-    conversations = conversations.slice(0, 50);
-
-
-    try {
-
-        localStorage.setItem(
-            "nexura_conversations",
-            JSON.stringify(conversations)
-        );
-
-    } catch (error) {
-
-        console.error("Conversation storage failed:", error);
-
-    }
-
-}
-
-
-/* SIDEBAR */
-
-function toggleSidebar() {
-
-    sidebar.classList.toggle("open");
-
-    overlay.classList.toggle("open");
-
-}
-
-
-function closeSidebar() {
-
-    sidebar.classList.remove("open");
-
-    overlay.classList.remove("open");
-
-}
-
-
-/* ATTACHMENT MENU */
-
-function toggleAttachMenu(event) {
-
-    event.stopPropagation();
-
-    const open = attachMenu.classList.toggle("open");
-
-    plusButton.setAttribute("aria-expanded", open);
-
-}
-
-
-function closeAttachMenu() {
-
-    attachMenu.classList.remove("open");
-
-    plusButton.setAttribute("aria-expanded", "false");
-
-}
-
-
-document.addEventListener("click", event => {
-
-    if (!event.target.closest(".attach-area")) {
-        closeAttachMenu();
-    }
-
-});
-
-
-function selectFile(id) {
-
-    closeAttachMenu();
-
-    document.getElementById(id).click();
-
-}
-
-
-/* IMAGE SELECTION */
-
-function handleImageSelection(event) {
-
-    const files = Array.from(event.target.files || []);
-
-    if (!files.length) return;
-
-
-    const remaining = MAX_IMAGES - selectedImages.length;
-
-    if (files.length > remaining) {
-
-        alert(
-            "You can attach up to 5 images in one message. " +
-            "You can still add " + remaining + " more."
-        );
-
-    }
-
-
-    const acceptedFiles = files.slice(0, remaining);
-
-
-    for (const file of acceptedFiles) {
-
-        if (![
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ].includes(file.type)) {
-
-            alert(file.name + " is not a supported image.");
-
-            continue;
-
-        }
-
-
-        if (file.size > MAX_IMAGE_SIZE) {
-
-            alert(file.name + " is larger than 10 MB.");
-
-            continue;
-
-        }
-
-
-        selectedImages.push(file);
-
-    }
-
-
-    event.target.value = "";
-
-    renderImagePreviews();
-
-}
-
-
-/* IMAGE PREVIEWS */
-
-function renderImagePreviews() {
-
-    previewGrid.innerHTML = "";
-
-    previewUrls.forEach(url => URL.revokeObjectURL(url));
-
-    previewUrls = [];
-
-
-    if (!selectedImages.length) {
-
-        selectedFileBox.style.display = "none";
-
-        previewCount.textContent = "";
-
-        return;
-
-    }
-
-
-    selectedFileBox.style.display = "block";
-
-
-    selectedImages.forEach((file, index) => {
-
-        const card = document.createElement("div");
-
-        card.className = "preview-card";
-
-
-        const image = document.createElement("img");
-
-        const imageUrl = URL.createObjectURL(file);
-
-        previewUrls.push(imageUrl);
-
-        image.src = imageUrl;
-
-        image.alt = file.name;
-
-
-        const remove = document.createElement("button");
-
-        remove.className = "remove-image";
-
-        remove.type = "button";
-
-        remove.textContent = "×";
-
-        remove.title = "Remove image";
-
-
-        remove.onclick = () => {
-
-            selectedImages.splice(index, 1);
-
-            renderImagePreviews();
-
-        };
-
-
-        card.appendChild(image);
-
-        card.appendChild(remove);
-
-        previewGrid.appendChild(card);
-
-    });
-
-
-    previewCount.textContent =
-        selectedImages.length + " of " +
-        MAX_IMAGES + " images selected";
-
-}
-
-
-/* OTHER FILE INPUTS */
-
-document.getElementById("imageInput")
-    .addEventListener("change", handleImageSelection);
-
-
-document.getElementById("cameraInput")
-    .addEventListener("change", handleImageSelection);
-
-
-document.getElementById("fileInput")
-    .addEventListener("change", event => {
-
-        if (event.target.files.length) {
-
-            alert(
-                "Document analysis is not connected yet. " +
-                "Image analysis is currently available."
-            );
-
-        }
-
-        event.target.value = "";
-
-    });
-
-
-document.getElementById("videoInput")
-    .addEventListener("change", event => {
-
-        if (event.target.files.length) {
-
-            alert(
-                "Video understanding is not connected yet."
-            );
-
-        }
-
-        event.target.value = "";
-
-    });
-
-
-/* REMOVE ALL IMAGES */
-
-function removeSelectedImages() {
-
-    selectedImages = [];
-
-    renderImagePreviews();
-
-    document.getElementById("imageInput").value = "";
-
-    document.getElementById("cameraInput").value = "";
-
-}
-
-
-/* LIBRARY */
-
-function addToLibrary(file) {
-
-    libraryItems.unshift({
-
-        name: file.name,
-
-        type: file.type,
-
-        date: Date.now()
-
-    });
-
-
-    libraryItems = libraryItems.slice(0, 30);
-
-    saveLibrary();
-
-}
-
-
-/* MESSAGE DISPLAY */
-
-function addMessage(text, sender) {
-
-    const message = document.createElement("div");
-
-    message.className = sender === "user"
-        ? "message user-message"
-        : "message ai-message";
-
-
-    if (sender === "ai") {
-
-        if (
-            typeof marked !== "undefined" &&
-            typeof DOMPurify !== "undefined"
-        ) {
-
-            try {
-
-                message.innerHTML = DOMPurify.sanitize(
-                    marked.parse(text || "")
-                );
-
-            } catch {
-
-                message.textContent = text;
-
-            }
-
-        } else {
-
-            message.textContent = text;
-
-        }
-
-    } else {
-
-        message.textContent = text;
-
-    }
-
-
-    messages.appendChild(message);
-
-    document.getElementById("welcome").style.display = "none";
-
-    scrollToBottom();
-
-    return message;
-
-}
-
-
-function scrollToBottom() {
-
-    chatArea.scrollTop = chatArea.scrollHeight;
-
-}
-
-
-/* LOADING */
-
-function showLoading(imageCount) {
-
-    const loading = document.createElement("div");
-
-    loading.className = "message ai-message typing";
-
-
-    loading.textContent = imageCount
-
-        ? "🖼️ NEXURA is analysing " +
-          imageCount + " image(s)..."
-
-        : "🧠 NEXURA is thinking...";
-
-
-    messages.appendChild(loading);
-
-    scrollToBottom();
-
-    return loading;
-
-}
-
-
-/* SEND MESSAGE */
-
-async function sendMessage() {
-
-    if (isSending) return;
-
-
-    const text = messageInput.value.trim();
-
-    const images = [...selectedImages];
-
-
-    if (!text && !images.length) return;
-
-
-    const userText = images.length
-
-        ? "🖼️ " + images.length +
-          " image(s) attached." +
-          (text ? "\n" + text : "")
-
-        : text;
-
-
-    addMessage(userText, "user");
-
-
-    conversationHistory.push({
-
-        role: "user",
-
-        content: text || "Please analyse the attached images."
-
-    });
-
-
-    messageInput.value = "";
-
-    messageInput.style.height = "auto";
-
-
-    const loading = showLoading(images.length);
-
-
-    isSending = true;
-
-    sendButton.disabled = true;
-
-
-    try {
-
-        let response;
-
-
-        if (images.length) {
-
-            const formData = new FormData();
-
-
-            images.forEach(file => {
-
-                formData.append("file", file);
-
-            });
-
-
-            formData.append(
-
-                "question",
-
-                text || "Please analyse all the uploaded images."
-
-            );
-
-
-            response = await fetch(VISION_URL, {
-
-                method: "POST",
-
-                body: formData
-
-            });
-
-
-        } else {
-
-            const history = memoryEnabled
-
-                ? conversationHistory.slice(-20)
-
-                : conversationHistory.slice(-1);
-
-
-            response = await fetch(API_URL, {
-
-                method: "POST",
-
-                headers: {
-
-                    "Content-Type": "application/json"
-
-                },
-
-                body: JSON.stringify({
-
-                    messages: history
-
-                })
-
-            });
-
-        }
-
-
-        let data;
-
-
-        try {
-
-            data = await response.json();
-
-        } catch {
-
-            throw new Error("Invalid server response.");
-
-        }
-
-
-        if (!response.ok) {
-
-            throw new Error(
-
-                data.error || "AI service error."
-
-            );
-
-        }
-
-
-        const reply = data.reply ||
-
-            "I couldn't generate a response.";
-
-
-        loading.remove();
-
-
-        addMessage(reply, "ai");
-
-
-        conversationHistory.push({
-
-            role: "assistant",
-
-            content: reply
-
-        });
-
-
-        // Save the conversation.
-
-        saveConversation();
-
-
-        // Save successfully analysed images in Library.
-
-        images.forEach(file => {
-
-            addToLibrary(file);
-
-        });
-
-
-        // Clear image previews only after success.
-
-        if (images.length) {
-
-            removeSelectedImages();
-
-        }
-
-
-    } catch (error) {
-
-        loading.textContent =
-
-            "⚠️ NEXURA couldn't complete your request: " +
-
-            error.message;
-
-
-        console.error("NEXURA ERROR:", error);
-
-    } finally {
-
-        isSending = false;
-
-        sendButton.disabled = false;
-
-        messageInput.focus();
-
-    }
-
-}
-
-
-/* ENTER TO SEND */
-
-messageInput.addEventListener("keydown", event => {
-
-    if (event.key === "Enter" && !event.shiftKey) {
-
-        event.preventDefault();
-
-        sendMessage();
-
-    }
-
-});
-
-
-/* AUTO RESIZE */
-
-messageInput.addEventListener("input", function() {
-
-    this.style.height = "auto";
-
-    this.style.height =
-
-        Math.min(this.scrollHeight, 130) + "px";
-
-) return;
-
-
-    const index = Number(choice) - 1;
-
-
-    if (
-
-        !Number.isInteger(index) ||
-
-        index < 0 ||
-
-        index >= conversations.length
-
-    ) {
-
-        alert("Invalid conversation number.");
-
-        return;
-
-    }
-
-
-    openConversation(conversations[index]);
-
-}
-
-
-function openConversation(item) {
-
-    if (isSending) return;
-
-
-    conversationId = item.id || createConversationId();
-
-
-    conversationHistory = [...item.messages];
-
-
-    messages.innerHTML = "";
-
-
-    document.getElementById("welcome").style.display = "none";
-
-
-    conversationHistory.forEach(message => {
-
-        addMessage(
-
-            message.content,
-
-            message.role === "user" ? "user" : "ai"
-
-        );
-
-    });
-
-
-    closeSidebar();
-
-}
-
-
-/* MEMORY */
-
-function showMemory() {
-
-    const choice = confirm(
-
-        "NEXURA conversation context is currently " +
-
-        (memoryEnabled ? "ENABLED." : "DISABLED.") +
-
-        "\n\nPress OK to switch it."
-
-    );
-
-
-    if (!choice) return;
-
-
-    memoryEnabled = !memoryEnabled;
-
-
-    localStorage.setItem(
-
-        "nexura_memory_enabled",
-
-        memoryEnabled ? "true" : "false"
-
-    );
-
-
-    alert(
-
-        "Conversation context is now " +
-
-        (memoryEnabled ? "enabled." : "disabled.")
-
-    );
-
-}
-
-
-/* LIBRARY */
-
-function showLibrary() {
-
-    closeSidebar();
-
-
-    if (!libraryItems.length) {
-
-        alert("Your Library is currently empty.");
-
-        return;
-
-    }
-
-
-    let output = "YOUR LIBRARY\n\n";
-
-
-    libraryItems.forEach((item, index) => {
-
-        output +=
-
-            (index + 1) + ". " + item.name + "\n";
-
-    });
-
-
-    alert(output);
-
-}
-
-
-/* SETTINGS */
-
-function showSettings() {
-
-    closeSidebar();
-
-
-    const choice = confirm(
-
-        "NEXURA SETTINGS\n\n" +
-
-        "Conversation context: " +
-
-        (memoryEnabled ? "ON" : "OFF") +
-
-        "\n\nPress OK to change the memory setting."
-
-    );
-
-
-    if (choice) showMemory();
-
-}
-
-
-/* FEATURE AREAS */
-
-function showFeature(feature) {
-
-    closeSidebar();
-
-
-    const descriptions = {
-
-        "Images":
-
-            "Images: Upload up to five photos together using the plus button and ask NEXURA to analyse them.",
-
-
-        "Image Studio":
-
-            "Image Studio: Image generation and editing require an image-generation service. This integration is not connected yet.",
-
-
-        "Video Studio":
-
-            "Video Studio: Video generation and understanding are planned integrations.",
-
-
-        "Voice":
-
-            "Voice: Voice input and output are not yet connected to the interface.",
-
-
-        "Documents":
-
-            "Documents: PDF, Word and spreadsheet analysis are not connected yet.",
-
-
-        "Research":
-
-            "Research: Ask NEXURA research questions directly in the chat. Live web research requires a search integration.",
-
-
-        "Coding":
-
-            "Coding: Ask NEXURA to write, explain, debug and improve code directly in the chat.",
-
-
-        "Writing":
-
-            "Writing: Ask NEXURA to help with articles, letters, essays and other writing tasks.",
-
-
-        "Tools":
-
-            "Tools: NEXURA can assist with calculations, explanations and problem-solving through chat.",
-
-
-        "Projects":
-
-            "Projects: Project management and persistent workspaces are planned for a future integration."
-
-    };
-
-
-    addMessage(
-
-        descriptions[feature] ||
-
-        feature + " is not available yet.",
-
-        "ai"
-
-    );
-
-}
-
-
-/* VOICE INPUT */
-
-function startVoiceInput() {
-
-    const SpeechRecognition =
-
-        window.SpeechRecognition ||
-
-        window.webkitSpeechRecognition;
-
-
-    if (!SpeechRecognition) {
-
-        alert("Voice input is not supported by this browser.");
-
-        return;
-
-    }
-
-
-    const recognition = new SpeechRecognition();
-
-
-    recognition.lang = "en-US";
-
-    recognition.interimResults = false;
-
-
-    recognition.onresult = event => {
-
-        messageInput.value =
-
-            event.results[0][0].transcript;
-
-        messageInput.focus();
-
-    };
-
-
-    recognition.onerror = () => {
-
-        alert("Voice recognition could not start.");
-
-<script>
-
-/* BACKEND */
+/* =================================
+   BACKEND CONNECTION
+================================= */
 
 const API_BASE = "https://nexura-ai-api.onrender.com";
 const API_URL = API_BASE + "/api/chat";
 const VISION_URL = API_BASE + "/api/vision";
 
 
-/* IMAGE LIMITS */
+/* =================================
+   IMAGE LIMITS
+================================= */
 
 const MAX_IMAGES = 3;
 
-// Maximum original picture size: 100 MB.
 const MAX_IMAGE_SIZE = 100 * 1024 * 1024;
 
-// Maximum compressed size per picture: 4 MB.
 const MAX_COMPRESSED_SIZE = 4 * 1024 * 1024;
 
-// Maximum combined compressed image size: 12 MB.
 const MAX_TOTAL_SIZE = 12 * 1024 * 1024;
 
 
-/* STATE */
+/* =================================
+   APPLICATION STATE
+================================= */
 
 let conversationHistory = [];
+
 let conversationId = createConversationId();
 
 let selectedImages = [];
+
 let previewUrls = [];
 
 let isSending = false;
@@ -1762,32 +698,43 @@ let memoryEnabled =
     localStorage.getItem("nexura_memory_enabled") !== "false";
 
 let conversations = loadSavedConversations();
+
 let libraryItems = loadLibrary();
 
 
-/* ELEMENTS */
+/* =================================
+   ELEMENTS
+================================= */
 
 const sidebar = document.getElementById("sidebar");
+
 const overlay = document.getElementById("overlay");
 
 const attachMenu = document.getElementById("attachMenu");
+
 const plusButton = document.getElementById("plusButton");
 
 const messageInput = document.getElementById("messageInput");
+
 const messages = document.getElementById("messages");
+
 const chatArea = document.getElementById("chatArea");
 
 const sendButton = document.getElementById("sendButton");
 
 const selectedFileBox = document.getElementById("selectedFile");
+
 const previewGrid = document.getElementById("previewGrid");
+
 const previewCount = document.getElementById("previewCount");
 
 const previewHeading =
     selectedFileBox.querySelector(".preview-heading");
 
 
-/* CONVERSATION ID */
+/* =================================
+   CONVERSATION ID
+================================= */
 
 function createConversationId() {
 
@@ -1797,11 +744,12 @@ function createConversationId() {
 
     return Date.now().toString(36) +
         Math.random().toString(36).slice(2);
-
 }
 
 
-/* MARKDOWN */
+/* =================================
+   MARKDOWN
+================================= */
 
 if (typeof marked !== "undefined") {
 
@@ -1813,7 +761,9 @@ if (typeof marked !== "undefined") {
 }
 
 
-/* STORAGE */
+/* =================================
+   STORAGE
+================================= */
 
 function loadSavedConversations() {
 
@@ -1921,11 +871,14 @@ function saveConversation() {
 }
 
 
-/* SIDEBAR */
+/* =================================
+   SIDEBAR
+================================= */
 
 function toggleSidebar() {
 
     sidebar.classList.toggle("open");
+
     overlay.classList.toggle("open");
 
 }
@@ -1934,12 +887,15 @@ function toggleSidebar() {
 function closeSidebar() {
 
     sidebar.classList.remove("open");
+
     overlay.classList.remove("open");
 
 }
 
 
-/* ATTACHMENT MENU */
+/* =================================
+   ATTACHMENT MENU
+================================= */
 
 function toggleAttachMenu(event) {
 
@@ -1979,7 +935,9 @@ function selectFile(id) {
 }
 
 
-/* IMAGE COMPRESSION */
+/* =================================
+   IMAGE COMPRESSION
+================================= */
 
 function canvasToBlob(canvas, quality) {
 
@@ -2031,6 +989,7 @@ async function compressImage(file) {
     try {
 
         const originalWidth = bitmap.width;
+
         const originalHeight = bitmap.height;
 
         const dimensions = [2048, 1600, 1280, 960];
@@ -2060,6 +1019,7 @@ async function compressImage(file) {
             const canvas = document.createElement("canvas");
 
             canvas.width = width;
+
             canvas.height = height;
 
             const context = canvas.getContext("2d");
@@ -2071,9 +1031,6 @@ async function compressImage(file) {
                 );
 
             }
-
-            // White background prevents transparent areas
-            // from becoming black when converting to JPEG.
 
             context.fillStyle = "#ffffff";
 
@@ -2130,7 +1087,9 @@ async function compressImage(file) {
 }
 
 
-/* IMAGE SELECTION */
+/* =================================
+   IMAGE SELECTION
+================================= */
 
 async function handleImageSelection(event) {
 
@@ -2185,19 +1144,6 @@ async function handleImageSelection(event) {
             );
 
             continue;
-
-        }
-
-        const currentTotal = selectedImages.reduce(
-            (total, image) => total + image.size,
-            0
-        );
-
-        if (currentTotal >= MAX_TOTAL_SIZE) {
-
-            alert("The combined compressed image limit has been reached.");
-
-            break;
 
         }
 
@@ -2258,7 +1204,9 @@ async function handleImageSelection(event) {
 }
 
 
-/* IMAGE PREVIEWS */
+/* =================================
+   IMAGE PREVIEWS
+================================= */
 
 function renderImagePreviews() {
 
@@ -2340,7 +1288,9 @@ function renderImagePreviews() {
 }
 
 
-/* OTHER FILE INPUTS */
+/* =================================
+   FILE INPUTS
+================================= */
 
 document.getElementById("imageInput")
     .addEventListener("change", handleImageSelection);
@@ -2382,7 +1332,9 @@ document.getElementById("videoInput")
     });
 
 
-/* REMOVE ALL IMAGES */
+/* =================================
+   REMOVE SELECTED IMAGES
+================================= */
 
 function removeSelectedImages() {
 
@@ -2397,7 +1349,9 @@ function removeSelectedImages() {
 }
 
 
-/* LIBRARY */
+/* =================================
+   LIBRARY
+================================= */
 
 function addToLibrary(file) {
 
@@ -2420,7 +1374,9 @@ function addToLibrary(file) {
 }
 
 
-/* MESSAGE DISPLAY */
+/* =================================
+   MESSAGE DISPLAY
+================================= */
 
 function addMessage(text, sender) {
 
@@ -2479,7 +1435,9 @@ function scrollToBottom() {
 }
 
 
-/* LOADING */
+/* =================================
+   LOADING
+================================= */
 
 function showLoading(imageCount) {
 
@@ -2503,7 +1461,9 @@ function showLoading(imageCount) {
 }
 
 
-/* SEND MESSAGE */
+/* =================================
+   SEND MESSAGE
+================================= */
 
 async function sendMessage() {
 
@@ -2669,7 +1629,9 @@ async function sendMessage() {
 }
 
 
-/* ENTER TO SEND */
+/* =================================
+   ENTER TO SEND
+================================= */
 
 messageInput.addEventListener("keydown", event => {
 
@@ -2684,7 +1646,9 @@ messageInput.addEventListener("keydown", event => {
 });
 
 
-/* AUTO RESIZE */
+/* =================================
+   AUTO RESIZE
+================================= */
 
 messageInput.addEventListener("input", function() {
 
@@ -2696,7 +1660,9 @@ messageInput.addEventListener("input", function() {
 });
 
 
-/* NEW CHAT */
+/* =================================
+   NEW CHAT
+================================= */
 
 function newChat() {
 
@@ -2723,7 +1689,9 @@ function newChat() {
 }
 
 
-/* HISTORY */
+/* =================================
+   HISTORY
+================================= */
 
 function showHistory() {
 
@@ -2802,7 +1770,9 @@ function openConversation(item) {
 }
 
 
-/* MEMORY */
+/* =================================
+   MEMORY
+================================= */
 
 function showMemory() {
 
@@ -2831,7 +1801,9 @@ function showMemory() {
 }
 
 
-/* LIBRARY */
+/* =================================
+   LIBRARY
+================================= */
 
 function showLibrary() {
 
@@ -2859,7 +1831,9 @@ function showLibrary() {
 }
 
 
-/* SETTINGS */
+/* =================================
+   SETTINGS
+================================= */
 
 function showSettings() {
 
@@ -2879,7 +1853,9 @@ function showSettings() {
 }
 
 
-/* FEATURE AREAS */
+/* =================================
+   FEATURE AREAS
+================================= */
 
 function showFeature(feature) {
 
@@ -2897,7 +1873,7 @@ function showFeature(feature) {
             "Video Studio: Video generation and understanding are planned integrations.",
 
         "Voice":
-            "Voice: Voice input and output are not yet connected to the interface.",
+            "Voice: Voice input and output are available through the attachment menu and AI response controls.",
 
         "Documents":
             "Documents: PDF, Word and spreadsheet analysis are not connected yet.",
@@ -2928,9 +1904,13 @@ function showFeature(feature) {
 }
 
 
-/* VOICE INPUT */
+/* =================================
+   VOICE INPUT
+================================= */
 
 function startVoiceInput() {
+
+    closeAttachMenu();
 
     const SpeechRecognition =
         window.SpeechRecognition ||
@@ -2957,6 +1937,10 @@ function startVoiceInput() {
 
         messageInput.focus();
 
+        messageInput.dispatchEvent(
+            new Event("input")
+        );
+
     };
 
     recognition.onerror = () => {
@@ -2970,7 +1954,9 @@ function startVoiceInput() {
 }
 
 
-/* VOICE OUTPUT */
+/* =================================
+   VOICE OUTPUT
+================================= */
 
 function speakLastResponse() {
 
@@ -3005,7 +1991,9 @@ function speakLastResponse() {
 }
 
 
-/* SAVE CHAT WHEN LEAVING */
+/* =================================
+   SAVE CHAT WHEN LEAVING
+================================= */
 
 window.addEventListener("pagehide", () => {
 
