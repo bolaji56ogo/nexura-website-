@@ -397,7 +397,7 @@ aria-label="Toggle personal memory"></button>
 <button class="side-btn" onclick="showSettings()">⚙️ Settings</button>
 
 <div class="sidebar-bottom">
-<button class="side-btn">NEXURA AI · v2.5</button>
+<button class="side-btn">NEXURA AI · v2.6</button>
 </div>
 
 </aside>
@@ -579,8 +579,10 @@ localStorage.setItem("nexura_library",JSON.stringify(libraryItems));
 function saveMemories(){
 try{
 localStorage.setItem("nexura_personal_memories",JSON.stringify(personalMemories));
+return true;
 }catch(error){
-alert("Your browser storage is full. Please remove some saved memories.");
+console.error("Memory storage failed:",error);
+return false;
 }
 }
 
@@ -676,18 +678,33 @@ console.error("Previous memory migration failed:",error);
 
 }
 
-/* AUTOMATIC PERSONAL MEMORY */
+/* AUTOMATIC PERSONAL MEMORY — V2.6 */
+
+function normaliseMemoryText(value){
+
+return safeText(value)
+.normalize("NFKC")
+.replace(/[’‘]/g,"'")
+.replace(/\s+/g," ")
+.trim()
+.toLowerCase();
+
+}
 
 function autoSaveMemory(message){
 
 if(!memoryEnabled)return false;
 
-const text=safeText(message).trim();
+const text=safeText(message)
+.normalize("NFKC")
+.replace(/[’‘]/g,"'")
+.replace(/\s+/g," ")
+.trim();
 
 if(!text||text.length>200)return false;
 
 /*
-Avoid automatically storing obvious sensitive information.
+Do not automatically store obvious sensitive information.
 This is a basic filter, not a complete privacy guarantee.
 */
 
@@ -696,41 +713,63 @@ const sensitivePattern=
 
 if(sensitivePattern.test(text))return false;
 
-/* Respect explicit requests not to save information. */
+/* Respect requests not to save information. */
 
-if(/\b(don't|do not|never)\s+(remember|save|store)\b/i.test(text)){
-return false;
-}
+const doNotSavePattern=
+/\b(don't|do not|never|please don't|please do not)\s+(remember|save|store)\b/i;
 
-/* Detect useful personal preferences and project details. */
+if(doNotSavePattern.test(text))return false;
+
+/* Detect useful personal details and preferences. */
 
 const memoryPattern=
-/\b(my name is|my preferred name is|call me|i prefer|i like|i love|i am learning|i'm learning|i am building|i'm building|my project is|i am interested in|i'm interested in|my favourite|my favorite)\b/i;
+/\b(my name is|my preferred name is|call me|i prefer|i like|i love|i enjoy|i am learning|i'm learning|im learning|i am building|i'm building|im building|my project is|i am interested in|i'm interested in|im interested in|my favourite|my favorite|i want to learn|i work on|i use)\b/i;
 
 if(!memoryPattern.test(text))return false;
 
 const memory=text.slice(0,200);
+const normalised=normaliseMemoryText(memory);
 
-/* Avoid duplicates. */
+/* Prevent duplicate memories even when capitalisation differs. */
 
 const exists=personalMemories.some(item=>
-safeText(item.text).toLowerCase()===memory.toLowerCase()
+normaliseMemoryText(item.text)===normalised
 );
 
 if(exists)return false;
 
-personalMemories.unshift({
+const newMemory={
 id:createConversationId(),
 text:memory,
 created:Date.now(),
 automatic:true
-});
+};
 
+personalMemories.unshift(newMemory);
 personalMemories=personalMemories.slice(0,100);
 
-saveMemories();
+/* Save immediately, before contacting the AI server. */
+
+const saved=saveMemories();
+
+if(!saved){
+
+personalMemories=personalMemories.filter(
+item=>item.id!==newMemory.id
+);
+
+return false;
+
+}
+
+if(currentPage==="memory"){
+renderMemoryList();
+}
+
+console.log("NEXURA: Automatic memory saved.");
 
 return true;
+
 }
 
 /* PERSONAL MEMORY CONTEXT */
@@ -1220,6 +1259,20 @@ userText="🖼️ "+images.length+" image(s) attached."+
 
 addMessage(userText,"user");
 
+/*
+IMPORTANT V2.6 FIX:
+
+Save personal preferences immediately after the user
+sends a normal text message.
+
+This happens BEFORE the network request, so a failed
+AI response cannot prevent the memory from being saved.
+*/
+
+if(!images.length&&!documentFile&&text){
+autoSaveMemory(text);
+}
+
 let historyMessage=text;
 
 if(documentFile&&!historyMessage){
@@ -1288,7 +1341,7 @@ let history=contextEnabled
 ?conversationHistory.slice(-20)
 :conversationHistory.slice(-1);
 
-/* Add approved personal memories to the AI context. */
+/* Add approved personal memories to AI context. */
 
 const memoryContext=getMemoryContext();
 
@@ -1337,16 +1390,6 @@ role:"assistant",
 content:reply
 });
 
-/*
-Automatic memory runs after a successful normal chat response.
-It does not automatically extract information from uploaded
-documents or pictures.
-*/
-
-if(!images.length&&!documentFile&&text){
-autoSaveMemory(text);
-}
-
 saveConversation();
 
 images.forEach(addToLibrary);
@@ -1366,6 +1409,13 @@ loading.textContent=
 "⚠️ NEXURA couldn't complete your request: "+error.message;
 
 console.error("NEXURA ERROR:",error);
+
+/*
+The user's memory has already been saved before this
+request, so this error does not undo automatic memory.
+*/
+
+saveConversation();
 
 }finally{
 
@@ -1546,10 +1596,14 @@ function deleteConversation(id){
 
 conversations=conversations.filter(item=>item.id!==id);
 
+try{
 localStorage.setItem(
 "nexura_conversations",
 JSON.stringify(conversations)
 );
+}catch(error){
+console.error(error);
+}
 
 if(id===conversationId){
 
@@ -1597,6 +1651,8 @@ if(!button||!status)return;
 button.classList.toggle("on",memoryEnabled);
 
 status.textContent=memoryEnabled?"ON":"OFF";
+
+button.setAttribute("aria-pressed",String(memoryEnabled));
 
 }
 
@@ -1702,6 +1758,17 @@ alert("Enter something to save first.");
 return;
 }
 
+const normalised=normaliseMemoryText(value);
+
+const exists=personalMemories.some(item=>
+normaliseMemoryText(item.text)===normalised
+);
+
+if(exists){
+alert("This memory is already saved.");
+return;
+}
+
 personalMemories.unshift({
 
 id:createConversationId(),
@@ -1716,7 +1783,7 @@ automatic:false
 
 personalMemories=personalMemories.slice(0,100);
 
-saveMemories();
+if(!saveMemories())return;
 
 showMemory();
 
@@ -1784,9 +1851,17 @@ return;
 
 }
 
+const previousText=item.text;
+
 item.text=updated.trim().slice(0,500);
 
-saveMemories();
+if(!saveMemories()){
+
+item.text=previousText;
+
+return;
+
+}
 
 renderMemoryList();
 
@@ -1800,11 +1875,19 @@ remove.textContent="Delete";
 
 remove.onclick=()=>{
 
+const previousMemories=[...personalMemories];
+
 personalMemories=personalMemories.filter(
 memory=>memory.id!==item.id
 );
 
-saveMemories();
+if(!saveMemories()){
+
+personalMemories=previousMemories;
+
+return;
+
+}
 
 renderMemoryList();
 
@@ -1827,9 +1910,17 @@ function clearAllMemories(){
 
 if(!confirm("Delete all your saved personal memories?"))return;
 
+const previousMemories=[...personalMemories];
+
 personalMemories=[];
 
-saveMemories();
+if(!saveMemories()){
+
+personalMemories=previousMemories;
+
+return;
+
+}
 
 renderMemoryList();
 
@@ -2001,7 +2092,7 @@ Manage memories
 
 <h3>About NEXURA</h3>
 
-<p>NEXURA AI · Version 2.5</p>
+<p>NEXURA AI · Version 2.6</p>
 
 <p>One Platform. Endless Possibilities.</p>
 
