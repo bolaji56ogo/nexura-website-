@@ -90,7 +90,8 @@ gap:15px;flex-shrink:0
 .online{margin-left:auto;color:#36d49a;font-size:12px}
 
 .chat-area{
-flex:1;overflow-y:auto;padding:25px 16px 30px
+flex:1;overflow-y:auto;padding:25px 16px 30px;
+scroll-behavior:smooth
 }
 
 .welcome{
@@ -397,7 +398,7 @@ aria-label="Toggle personal memory"></button>
 <button class="side-btn" onclick="showSettings()">⚙️ Settings</button>
 
 <div class="sidebar-bottom">
-<button class="side-btn">NEXURA AI · v2.6</button>
+<button class="side-btn">NEXURA AI · v2.7</button>
 </div>
 
 </aside>
@@ -678,7 +679,7 @@ console.error("Previous memory migration failed:",error);
 
 }
 
-/* AUTOMATIC PERSONAL MEMORY — V2.6 */
+/* AUTOMATIC PERSONAL MEMORY — V2.7 */
 
 function normaliseMemoryText(value){
 
@@ -688,6 +689,66 @@ return safeText(value)
 .replace(/\s+/g," ")
 .trim()
 .toLowerCase();
+
+}
+
+/*
+Determine what kind of information is being saved.
+Different categories are kept separate.
+*/
+
+function getMemoryCategory(text){
+
+const t=normaliseMemoryText(text);
+
+if(/\b(my preferred name is|call me|i prefer to be called)\b/.test(t))
+return "preferred_name";
+
+if(/\b(my name is|i am called)\b/.test(t))
+return "name";
+
+if(/\b(i prefer|i learn better|i like my explanations|i want explanations)\b/.test(t)&&
+/explanation|explain|learning|learn|teaching|teaching style|simple|detailed|short|brief/i.test(t))
+return "learning_style";
+
+if(/\b(i am learning|i'm learning|im learning|i want to learn|i would like to learn)\b/.test(t))
+return "learning_goal";
+
+if(/\b(i am building|i'm building|im building|my project is|i am developing|i'm developing)\b/.test(t))
+return "project";
+
+if(/\b(i use|i work with|my main tool is)\b/.test(t))
+return "tools";
+
+if(/\b(i am interested in|i'm interested in|im interested in|my interest is)\b/.test(t))
+return "interests";
+
+if(/\b(my favourite|my favorite|i love|i enjoy)\b/.test(t))
+return "favourites";
+
+if(/\b(i work on|my work involves)\b/.test(t))
+return "work";
+
+/*
+For other clear preferences, use a subject-based category.
+This avoids replacing unrelated preferences.
+*/
+
+const preferenceMatch=t.match(/\bi prefer\s+(.+)/);
+
+if(preferenceMatch){
+
+const subject=preferenceMatch[1]
+.replace(/\b(over|rather than|instead of)\b.*$/,"")
+.split(/\s+/)
+.slice(0,3)
+.join("_");
+
+return "preference:"+subject;
+
+}
+
+return null;
 
 }
 
@@ -703,13 +764,10 @@ const text=safeText(message)
 
 if(!text||text.length>200)return false;
 
-/*
-Do not automatically store obvious sensitive information.
-This is a basic filter, not a complete privacy guarantee.
-*/
+/* Avoid saving obvious sensitive information. */
 
 const sensitivePattern=
-/password|passcode|secret code|bank details|credit card|debit card|otp|one.time password|home address|phone number|medical record|diagnosis|medication|passport number/i;
+/password|passcode|secret code|bank details|credit card|debit card|otp|one.time password|home address|phone number|medical record|diagnosis|medication|passport number|private key|api key|access token/i;
 
 if(sensitivePattern.test(text))return false;
 
@@ -723,40 +781,57 @@ if(doNotSavePattern.test(text))return false;
 /* Detect useful personal details and preferences. */
 
 const memoryPattern=
-/\b(my name is|my preferred name is|call me|i prefer|i like|i love|i enjoy|i am learning|i'm learning|im learning|i am building|i'm building|im building|my project is|i am interested in|i'm interested in|im interested in|my favourite|my favorite|i want to learn|i work on|i use)\b/i;
+/\b(my name is|my preferred name is|call me|i prefer|i like|i love|i enjoy|i am learning|i'm learning|im learning|i am building|i'm building|im building|my project is|i am interested in|i'm interested in|im interested in|my favourite|my favorite|i want to learn|i work on|i use|i work with|my main tool is|i learn better)\b/i;
 
 if(!memoryPattern.test(text))return false;
 
-const memory=text.slice(0,200);
-const normalised=normaliseMemoryText(memory);
+const category=getMemoryCategory(text);
 
-/* Prevent duplicate memories even when capitalisation differs. */
+if(!category)return false;
 
-const exists=personalMemories.some(item=>
+const normalised=normaliseMemoryText(text);
+
+/* Prevent exact duplicates. */
+
+if(personalMemories.some(item=>
 normaliseMemoryText(item.text)===normalised
-);
+)){
+return false;
+}
 
-if(exists)return false;
+/* Keep the previous list in case storage fails. */
+
+const previousMemories=[...personalMemories];
+
+/*
+Replace an existing memory only when its category matches.
+This prevents unrelated preferences from replacing each other.
+*/
+
+const existingIndex=personalMemories.findIndex(item=>
+(item.category||getMemoryCategory(item.text))===category
+);
 
 const newMemory={
 id:createConversationId(),
-text:memory,
+text:text.slice(0,200),
 created:Date.now(),
-automatic:true
+automatic:true,
+category
 };
+
+if(existingIndex>=0){
+personalMemories.splice(existingIndex,1);
+}
 
 personalMemories.unshift(newMemory);
 personalMemories=personalMemories.slice(0,100);
 
 /* Save immediately, before contacting the AI server. */
 
-const saved=saveMemories();
+if(!saveMemories()){
 
-if(!saved){
-
-personalMemories=personalMemories.filter(
-item=>item.id!==newMemory.id
-);
+personalMemories=previousMemories;
 
 return false;
 
@@ -766,7 +841,7 @@ if(currentPage==="memory"){
 renderMemoryList();
 }
 
-console.log("NEXURA: Automatic memory saved.");
+console.log("NEXURA: V2.7 automatic memory saved.");
 
 return true;
 
@@ -1170,7 +1245,7 @@ saveLibrary();
 
 }
 
-/* MESSAGE DISPLAY */
+/* MESSAGE DISPLAY — V2.7 SCROLL FIX */
 
 function addMessage(text,sender){
 
@@ -1201,14 +1276,44 @@ messages.appendChild(message);
 
 document.getElementById("welcome").style.display="none";
 
+if(sender==="ai"){
+scrollToMessageStart(message);
+}else{
 scrollToBottom();
+}
 
 return message;
 
 }
 
 function scrollToBottom(){
+
 chatArea.scrollTop=chatArea.scrollHeight;
+
+}
+
+function scrollToMessageStart(message){
+
+requestAnimationFrame(()=>{
+
+requestAnimationFrame(()=>{
+
+const areaRect=chatArea.getBoundingClientRect();
+const messageRect=message.getBoundingClientRect();
+
+const target=
+chatArea.scrollTop+
+(messageRect.top-areaRect.top)-15;
+
+chatArea.scrollTo({
+top:Math.max(0,target),
+behavior:"smooth"
+});
+
+});
+
+});
+
 }
 
 function showLoading(imageCount,documentName){
@@ -1259,15 +1364,7 @@ userText="🖼️ "+images.length+" image(s) attached."+
 
 addMessage(userText,"user");
 
-/*
-IMPORTANT V2.6 FIX:
-
-Save personal preferences immediately after the user
-sends a normal text message.
-
-This happens BEFORE the network request, so a failed
-AI response cannot prevent the memory from being saved.
-*/
+/* Save personal memories before contacting the AI server. */
 
 if(!images.length&&!documentFile&&text){
 autoSaveMemory(text);
@@ -1409,11 +1506,6 @@ loading.textContent=
 "⚠️ NEXURA couldn't complete your request: "+error.message;
 
 console.error("NEXURA ERROR:",error);
-
-/*
-The user's memory has already been saved before this
-request, so this error does not undo automatic memory.
-*/
 
 saveConversation();
 
@@ -1681,6 +1773,9 @@ pageContent.innerHTML=pageHeader("🧠 Memory")+`
 
 <p class="page-description">
 Manage information NEXURA can use to personalise its responses.
+Your memories are stored on this browser and device.
+You can review, edit or delete them whenever you want.
+Turning Memory OFF stops automatic saving and memory use.
 </p>
 
 <div class="page-card">
@@ -1852,12 +1947,18 @@ return;
 }
 
 const previousText=item.text;
+const previousCategory=item.category;
 
 item.text=updated.trim().slice(0,500);
+
+if(item.automatic){
+item.category=getMemoryCategory(item.text);
+}
 
 if(!saveMemories()){
 
 item.text=previousText;
+item.category=previousCategory;
 
 return;
 
@@ -2092,7 +2193,7 @@ Manage memories
 
 <h3>About NEXURA</h3>
 
-<p>NEXURA AI · Version 2.6</p>
+<p>NEXURA AI · Version 2.7</p>
 
 <p>One Platform. Endless Possibilities.</p>
 
