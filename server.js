@@ -12,11 +12,19 @@ app.use(express.json({ limit: "10mb" }));
 
 const PORT = process.env.PORT || 3000;
 
+
+// =====================================
+// API CONFIGURATION
+// =====================================
+
 const GROQ_URL =
     "https://api.groq.com/openai/v1/chat/completions";
 
 const CHAT_MODEL = "openai/gpt-oss-20b";
 const VISION_MODEL = "qwen/qwen3.8-27b";
+
+const CLOUDFLARE_MODEL =
+    "@cf/black-forest-labs/flux-2-klein-4b";
 
 
 // =====================================
@@ -93,7 +101,7 @@ Be intelligent, helpful, respectful and engaging.
 
 
 // =====================================
-// IMAGE UPLOAD CONFIGURATION
+// IMAGE UNDERSTANDING CONFIGURATION
 // =====================================
 
 const MAX_IMAGES = 3;
@@ -143,6 +151,58 @@ const imageUpload = upload.fields([
     {
         name: "image",
         maxCount: MAX_IMAGES
+    }
+
+]);
+
+
+// =====================================
+// IMAGE EDITING UPLOAD CONFIGURATION
+// =====================================
+
+const MAX_EDIT_IMAGES = 4;
+
+const editUpload = multer({
+
+    storage: multer.memoryStorage(),
+
+    limits: {
+        fileSize: MAX_IMAGE_SIZE,
+        files: MAX_EDIT_IMAGES
+    },
+
+    fileFilter: (req, file, callback) => {
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (allowedTypes.includes(file.mimetype)) {
+            callback(null, true);
+        } else {
+            callback(
+                new Error(
+                    "Unsupported image format. Use JPG, PNG or WEBP."
+                )
+            );
+        }
+
+    }
+
+});
+
+const imageEditUpload = editUpload.fields([
+
+    {
+        name: "image",
+        maxCount: MAX_EDIT_IMAGES
+    },
+
+    {
+        name: "images",
+        maxCount: MAX_EDIT_IMAGES
     }
 
 ]);
@@ -280,6 +340,140 @@ async function askGroq(model, messages, maxTokens) {
 
 
 // =====================================
+// CLOUDFLARE IMAGE GENERATION FUNCTION
+// =====================================
+
+async function generateCloudflareImage(prompt, options = {}) {
+
+    const accountId =
+        process.env.CLOUDFLARE_ACCOUNT_ID;
+
+    const apiToken =
+        process.env.CLOUDFLARE_API_TOKEN;
+
+    if (!accountId || !apiToken) {
+
+        throw new Error(
+            "Cloudflare image generation is not configured on the server."
+        );
+
+    }
+
+    const endpoint =
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${CLOUDFLARE_MODEL}`;
+
+    const formData = new FormData();
+
+    formData.append("prompt", prompt);
+
+    formData.append(
+        "width",
+        String(options.width || 1024)
+    );
+
+    formData.append(
+        "height",
+        String(options.height || 1024)
+    );
+
+    if (options.guidance !== undefined) {
+
+        formData.append(
+            "guidance",
+            String(options.guidance)
+        );
+
+    }
+
+    if (options.seed !== undefined) {
+
+        formData.append(
+            "seed",
+            String(options.seed)
+        );
+
+    }
+
+    // Add reference images for image editing.
+
+    if (options.images && options.images.length > 0) {
+
+        options.images.forEach((file, index) => {
+
+            const blob = new Blob(
+                [file.buffer],
+                { type: file.mimetype }
+            );
+
+            formData.append(
+                `input_image_${index}`,
+                blob,
+                file.originalname || `reference-${index}.png`
+            );
+
+        });
+
+    }
+
+    const response = await fetch(endpoint, {
+
+        method: "POST",
+
+        headers: {
+            "Authorization": `Bearer ${apiToken}`
+        },
+
+        body: formData,
+
+        signal: AbortSignal.timeout(180000)
+
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+
+        console.error(
+            "CLOUDFLARE IMAGE ERROR:",
+            data
+        );
+
+        throw new Error(
+            data.errors?.[0]?.message ||
+            "Cloudflare could not generate the image."
+        );
+
+    }
+
+    const imageBase64 =
+        data.result?.image;
+
+    if (!imageBase64) {
+
+        console.error(
+            "CLOUDFLARE RESPONSE:",
+            data
+        );
+
+        throw new Error(
+            "The image service returned no image."
+        );
+
+    }
+
+    return {
+
+        image:
+            `data:image/png;base64,${imageBase64}`,
+
+        model: CLOUDFLARE_MODEL
+
+    };
+
+}
+
+
+// =====================================
 // HEALTH CHECK
 // =====================================
 
@@ -302,6 +496,18 @@ app.get("/", (req, res) => {
         maximumImageSize: "4MB",
 
         maximumTotalImageSize: "12MB",
+
+        imageGeneration:
+            Boolean(
+                process.env.CLOUDFLARE_ACCOUNT_ID &&
+                process.env.CLOUDFLARE_API_TOKEN
+            ),
+
+        imageEditing:
+            Boolean(
+                process.env.CLOUDFLARE_ACCOUNT_ID &&
+                process.env.CLOUDFLARE_API_TOKEN
+            ),
 
         documentAnalysis: true,
 
@@ -545,6 +751,225 @@ without guaranteeing market movements.
 
 
 // =====================================
+// IMAGE GENERATION ENDPOINT
+// =====================================
+
+app.post("/api/image/generate", async (req, res) => {
+
+    try {
+
+        const prompt =
+            typeof req.body.prompt === "string"
+                ? req.body.prompt.trim()
+                : "";
+
+        if (!prompt) {
+
+            return res.status(400).json({
+                error: "Please describe the image you want to create."
+            });
+
+        }
+
+        if (prompt.length > 1500) {
+
+            return res.status(400).json({
+                error: "Your image description is too long. Maximum 1500 characters."
+            });
+
+        }
+
+        const width = Number(req.body.width) || 1024;
+        const height = Number(req.body.height) || 1024;
+
+        if (
+            !Number.isInteger(width) ||
+            !Number.isInteger(height) ||
+            width < 512 ||
+            height < 512 ||
+            width > 1536 ||
+            height > 1536 ||
+            width % 64 !== 0 ||
+            height % 64 !== 0
+        ) {
+
+            return res.status(400).json({
+
+                error:
+                    "Image dimensions must be between 512 and 1536 pixels and divisible by 64."
+
+            });
+
+        }
+
+        const result = await generateCloudflareImage(
+            prompt,
+            {
+                width,
+                height
+            }
+        );
+
+        res.json({
+
+            success: true,
+
+            message: "Your image has been generated.",
+
+            image: result.image,
+
+            model: result.model
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "IMAGE GENERATION ERROR:",
+            error
+        );
+
+        res.status(500).json({
+
+            error:
+                "NEXURA couldn't generate your image. Please try again."
+
+        });
+
+    }
+
+});
+
+
+// =====================================
+// IMAGE EDITING ENDPOINT
+// =====================================
+
+app.post(
+    "/api/image/edit",
+    imageEditUpload,
+    async (req, res) => {
+
+        try {
+
+            const prompt =
+                typeof req.body.prompt === "string"
+                    ? req.body.prompt.trim()
+                    : "";
+
+            if (!prompt) {
+
+                return res.status(400).json({
+
+                    error:
+                        "Please describe the changes you want to make."
+
+                });
+
+            }
+
+            if (prompt.length > 1500) {
+
+                return res.status(400).json({
+
+                    error:
+                        "Your editing instructions are too long. Maximum 1500 characters."
+
+                });
+
+            }
+
+            const uploadedFiles = [
+
+                ...(req.files?.image || []),
+
+                ...(req.files?.images || [])
+
+            ];
+
+            if (uploadedFiles.length === 0) {
+
+                return res.status(400).json({
+
+                    error:
+                        "Please upload an image you want to edit."
+
+                });
+
+            }
+
+            if (uploadedFiles.length > MAX_EDIT_IMAGES) {
+
+                return res.status(400).json({
+
+                    error:
+                        "You can upload a maximum of 4 reference images."
+
+                });
+
+            }
+
+            const totalSize = uploadedFiles.reduce(
+                (total, file) => total + file.size,
+                0
+            );
+
+            if (totalSize > MAX_EDIT_IMAGES * MAX_IMAGE_SIZE) {
+
+                return res.status(400).json({
+
+                    error:
+                        "The combined image size is too large."
+
+                });
+
+            }
+
+            const result = await generateCloudflareImage(
+                prompt,
+                {
+                    images: uploadedFiles,
+                    width: 1024,
+                    height: 1024
+                }
+            );
+
+            res.json({
+
+                success: true,
+
+                message: "Your image has been edited.",
+
+                image: result.image,
+
+                model: result.model,
+
+                imagesUsed: uploadedFiles.length
+
+            });
+
+        } catch (error) {
+
+            console.error(
+                "IMAGE EDITING ERROR:",
+                error
+            );
+
+            res.status(500).json({
+
+                error:
+                    "NEXURA couldn't edit your image. Please try again."
+
+            });
+
+        }
+
+    }
+
+);
+
+
+// =====================================
 // DOCUMENT TEXT EXTRACTION
 // =====================================
 
@@ -741,6 +1166,12 @@ You are analysing a document supplied by the user.
 
 app.get("/api/features", (req, res) => {
 
+    const cloudflareReady =
+        Boolean(
+            process.env.CLOUDFLARE_ACCOUNT_ID &&
+            process.env.CLOUDFLARE_API_TOKEN
+        );
+
     res.json({
 
         chat: true,
@@ -751,9 +1182,9 @@ app.get("/api/features", (req, res) => {
 
         maximumImages: MAX_IMAGES,
 
-        imageGeneration: false,
+        imageGeneration: cloudflareReady,
 
-        imageEditing: false,
+        imageEditing: cloudflareReady,
 
         videoGeneration: false,
 
@@ -811,7 +1242,7 @@ app.use((error, req, res, next) => {
             return res.status(400).json({
 
                 error:
-                    "Only one document can be uploaded at a time."
+                    "Too many files were uploaded."
 
             });
 
